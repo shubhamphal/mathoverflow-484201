@@ -1,0 +1,946 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,longtable}
+\usepackage{enumitem}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\raggedbottom
+\allowdisplaybreaks
+\emergencystretch=1.5em
+
+\newcommand{\leandecl}[2]{\texttt{#1} (\texttt{\#L#2})}
+
+\title[Elementary Functions and Thresholds in Picard Iteration]{Elementary Functions and Thresholds of Non-Elementarity in Picard Iteration}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 12H05, 34A12; Secondary 30D05, 34M15, 68W30}
+\keywords{Picard iteration, elementary functions, Liouville theorem, differential algebra, integration in finite terms, symbolic integration, rational differential equations, MathOverflow 484201}
+
+\begin{document}
+
+\begin{abstract}
+Consider a complex-analytic initial-value problem $y' = f(t, y)$, $y(0) = 0$, where $f$ is an elementary analytic germ at $(0, 0) \in \mathbb{C}^2$, and let $\varphi_0(t) = 0$, $\varphi_{k+1}(t) = \int_0^t f(s, \varphi_k(s))\, ds$ denote its sequence of local Picard iterates at $0 \in \mathbb{C}$. We study MathOverflow Question 484201, posed by James E Hanson in December 2024, which asks (1) for structural criteria characterizing when every Picard iterate $\varphi_k$ is elementary, and (2) whether for every integer $n \ge 1$ there exists an elementary $f$ whose Picard iterates $\varphi_k$ are elementary for all $k < n$ while $\varphi_n$ fails to be elementary, and further highlights generic additive shifts of autonomous equations. Working over explicit direct and analytic-continuation classes of complex elementary germs (incorporating field operations, composition with $\exp$ and $\log$, and analytic continuation across removable singularities and branch changes, with all non-elementarity results established against full meromorphic elementary towers allowing arbitrary implicit algebraic, exponential, and logarithmic extensions) and proving Liouville's theorem on integration in finite terms from first principles in characteristic zero, we establish seven main results on Picard iterates. First, when $f(t, y) = P(t, y) / Q(t, y)$ is rational in $y$ with elementary analytic coefficients in $t$, non-elementarity of Picard iterates is irreversible: once $\varphi_n$ is non-elementary, $\varphi_m$ is non-elementary for all $m \ge n$. Second, we answer Question 2 completely in the affirmative for every $n \ge 1$, both by entire nonlinear equations whose first $n - 1$ iterates are polynomials and whose iterates $\varphi_m$ are non-elementary for every $m \ge n$, and by constant-linear entire equations $f_n(t, y) = H_{n-1}(t) e^{t^2} + y$. Third, we give an exact classification of all autonomous affine exponential, trigonometric, and hyperbolic equations $y' = c_0 + c_+ e^{\alpha y} + c_- e^{-\alpha y}$, uncovering a quantized resonance jump in which the first non-elementary iterate moves from $n = 3$ to $n = 4$ precisely when $c_+ c_- = 0$ and $c_0 / (c_+ + c_-) \in \mathbb{Z}_{\ge 2}$ (for example $y' = 2 - e^y$). Fourth, we classify constant-coefficient linear equations $y' = a(t) + \lambda y$ in terms of iterated elementary integrability and classify all exponential-polynomial forcings $a(t) = P(t) e^{Q(t)}$. Fifth, for rational linear equations $y' = a(t) + b(t) y$, we prove universal elementarity for polynomial and single-pole $b(t)$, prove an exact odd-parity dichotomy for the two-pole family $y' = a(t) + \frac{2 t}{t^2 - 1} y$ with $a \in \mathbb{C}[t]$, and construct explicit rational polynomials $a_n \in \mathbb{Q}[t]$ of degree $2(n - 3)$ realizing every exact failure threshold $n \ge 3$ within fixed-pole rational linear equations. Sixth, for every autonomous rational equation $y' = P(y) / Q(y)$, we prove a logarithmic barrier asserting that all $\varphi_k$ are elementary if and only if all $\varphi_k$ are rational functions, and we exhibit exact autonomous rational failure thresholds $n = 3$ (any simple pole), $n = 4$ (any pure higher-order pole $c (y - q)^{-m}$, $m \ge 2$), and $n = 5$ (an explicit three-term single-pole rational function $f_5 \in \mathbb{Q}(y) \setminus \mathbb{Q}[y]$ with $f_5(0) = 1$, rational $\varphi_2, \varphi_3 \in \mathbb{Q}(t)$, elementary logarithmic $\varphi_4$, and non-elementary $\varphi_m$ for all $m \ge 5$). Seventh, we prove sharp generic polynomial rigidity on $\mathbb{C}(y)$: $f \in \mathbb{C}(y)$ is a polynomial if and only if all Picard iterates of $y' = f(y) + \lambda$ are elementary for every $\lambda \in \mathbb{C}$, if and only if the set of shifts $\lambda \in \mathbb{C}$ with $\varphi_4^{f + \lambda}$ elementary is unbounded, and the index $k = 4$ is sharp since $f(y) = (1 - y)^{-2}$ has elementary $\varphi_k^{f + \lambda}$ for all $k \le 3$ and every $\lambda \in \mathbb{C}$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+\subsection{Background and Problem Statement}
+
+Given an analytic vector field $f(t, y)$ defined on a neighborhood of $(0, 0)$ in $\mathbb{C}^2$, the Picard iteration for the initial-value problem
+\begin{equation*}
+y'(t) = f(t, y(t)), \qquad y(0) = 0, \tag{1.1}
+\end{equation*}
+is the unique sequence of analytic function germs $\{\varphi_k\}_{k \ge 0}$ at $0 \in \mathbb{C}$ determined by
+\begin{equation*}
+\varphi_0(t) = 0, \qquad \varphi_{k+1}(0) = 0, \qquad \varphi_{k+1}'(t) = f(t, \varphi_k(t)) \quad (k \ge 0). \tag{1.2}
+\end{equation*}
+While $\varphi_k$ converges uniformly on a sufficiently small disk around $0$ to the unique holomorphic solution of (1.1), the symbolic complexity of the individual iterates $\varphi_k$ typically escalates far faster than that of the exact solution itself. For example, $y' = 1 + y^2$, $y(0) = 0$, has elementary solution $\tan t$ and polynomial iterates $\varphi_k \in \mathbb{Q}[t]$ for every $k \ge 0$, whereas $y' = \cos y$, $y(0) = 0$, also has elementary solution $2 \arctan(\tanh(t/2))$ and elementary $\varphi_1(t) = t$, $\varphi_2(t) = \sin t$, yet its third iterate $\varphi_3(t) = \int_0^t \cos(\sin s)\, ds$ is a non-elementary incomplete Bessel integral; even more strikingly, $y' = (1 - y)^{-1}$, $y(0) = 0$, has algebraic solution $1 - \sqrt{1 - 2 t}$, elementary $\varphi_1(t) = t$ and $\varphi_2(t) = -\log(1 - t)$, and non-elementary third iterate $\varphi_3(t) = \int_0^t (1 + \log(1 - s))^{-1}\, ds$.
+
+On December 16, 2024, James E Hanson \cite{Hanson2024} posed the following two-part problem on MathOverflow.
+
+\medskip
+\noindent\textbf{Question 1.1} (MathOverflow Question 484201 \cite{Hanson2024})\textbf{.} \begingroup\itshape Call an analytic germ elementary if it belongs to the smallest class of complex-analytic functions containing the constants and coordinate projections and closed under field operations, algebraic extensions, composition with $\exp$ and $\log$, and analytic continuation (including across removable singularities, such as $(\sin t)/t$ at $t = 0$). For the Picard sequence (1.2) of an elementary analytic germ $f(t, y)$ at $(0, 0)$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Are there structural criteria characterizing when $\varphi_k$ is elementary for every $k \ge 0$ (both in general and for generic additive shifts of a fixed template, given that non-polynomial nonlinear cases can already stop at $k = 2$ or $k = 3$)?
+\item For every integer $n \ge 1$, does there exist an elementary analytic germ $f(t, y)$ at $(0, 0)$ such that $\varphi_k$ is elementary for every $k < n$, while $\varphi_n$ is not elementary?
+\end{enumerate}\endgroup
+\medskip
+
+The problem of deciding whether a single indefinite integral is elementary is the classical subject of Liouville's theorem \cite{Liouville1835} and its differential-algebraic theory developed by Ostrowski \cite{Ostrowski1946}, Rosenlicht \cite{Rosenlicht1968,Rosenlicht1972}, Risch \cite{Risch1969}, and Bronstein \cite{Bronstein2005}. In comments on \cite{Hanson2024}, Timothy Chow pointed to Shaoshi Chen's theory of \emph{stability problems in symbolic integration} \cite{Chen2022,ChenFengGuoLu2023} (and to the related linear iterated-integration discussion on MathOverflow Question 165048, where Igor Khavkine recorded the Cauchy integration-by-parts reduction and Shaoshi Chen surveyed exponential and logarithmic stability), while Alexandre Eremenko noted the algorithmic preference for power-series expansion over Picard iteration. Specifically, a function $a(t)$ is called \emph{iteratively elementarily integrable} if its $m$-fold antiderivative $I^m(a)$ is elementary for every $m \ge 1$; Chen \cite[Theorems 8 and 11]{Chen2022} classified iterative elementary integrability for $r(t) e^{g(t)}$ and $r(t) \log t$ with $r, g \in \mathbb{C}(t)$, and Chen, Feng, Guo, and Lu \cite{ChenFengGuoLu2023} studied related stability problems for D-finite functions. As noted on \cite{Hanson2024}, those linear results do not resolve nonlinear or rational-coefficient Picard iteration, nor the arbitrary-threshold question (Question 1.1(2)) or generic autonomous rigidity.
+
+In this paper we resolve Question 1.1(2) completely for every $n \ge 1$ in multiple natural classes (entire nonlinear with polynomial prefixes, constant-linear entire, and fixed-pole rational linear over $\mathbb{Q}(t)$ for every $n \ge 3$) and give complete, sharp structural classifications and threshold theorems across the principal autonomous and linear classes of Question 1.1(1): rational-in-$y$ irreversibility, autonomous affine exponential/trigonometric/hyperbolic equations (with an unexpected quantized resonance jump at $c_0 / v \in \mathbb{Z}_{\ge 2}$), constant-coefficient and variable-coefficient rational linear equations (including an exact parity classification and dilogarithm barrier for $y' = a(t) + \frac{2 t}{t^2 - 1} y$), and autonomous rational equations $y' = P(y) / Q(y)$ (establishing the universal logarithmic barrier, realizing exact thresholds $n = 3, 4, 5$ including a single-pole $f_5 \in \mathbb{Q}(y) \setminus \mathbb{Q}[y]$, and proving Hanson's generic polynomial rigidity on $\mathbb{C}(y)$ with sharp fourth-iterate cutoff $k = 4$).
+
+\subsection{Precise Analytic and Differential-Algebraic Definitions}
+
+We formalize elementary functions at three nested levels so that every positive statement is proved in the strongest (direct local) sense while every negative statement is proved in the strongest (differential-algebraic plus analytic-continuation) sense:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \textbf{Direct local elementary germs} $\mathcal{E}_1(z_0)$ (for $z_0 \in \mathbb{C}$) and $\mathcal{E}_2(p_0)$ (for $p_0 \in \mathbb{C}^2$). The class $\mathcal{E}_1(z_0)$ is generated inductively from constants $z \mapsto c$, the identity $z \mapsto z$, the exponential $\exp$ at any $z_0 \in \mathbb{C}$, and the principal branch $\log$ at any $z_0$ in the slit plane $\mathbb{C} \setminus (-\infty, 0]$ by addition, subtraction, multiplication, division $g / h$ (when $h(z_0) \ne 0$), composition $f \circ g$ (when $g \in \mathcal{E}_1(z_0)$ and $f \in \mathcal{E}_1(g(z_0))$), and local germ equality $=_{\mathcal{O}_{z_0}}$. The two-variable class $\mathcal{E}_2(p_0)$ is generated inductively from constants and the two coordinate projections $(t, y) \mapsto t$ and $(t, y) \mapsto y$ by addition, subtraction, multiplication, division (with nonvanishing denominator at $p_0$), post-composition $\phi \circ f$ with $\phi \in \mathcal{E}_1(f(p_0))$, and local germ equality $=_{\mathcal{O}_{p_0}}$. Every holomorphic branch of $\log g$ whenever $g(z_0) \ne 0$ belongs to $\mathcal{E}_1(z_0)$ by rotating $g$ into $\mathbb{C} \setminus (-\infty, 0]$ and adding a constant, and all rational, radical ($g^\alpha = \exp(\alpha \log g)$ for $g(z_0) \ne 0$), trigonometric, inverse trigonometric, hyperbolic, and inverse hyperbolic germs belong to $\mathcal{E}_1(z_0)$ (while arbitrary implicit algebraic extensions of every degree are further admitted in the larger Liouville-Risch tower classes $\mathcal{L}(z_0)$ and $\mathcal{L}^{\mathrm{an}}$ below).
+
+\item \textbf{Analytic-continuation elementary germs} $\mathcal{E}_1^{\mathrm{an}}$ at $0$ and $\mathcal{E}_2^{\mathrm{an}}$ at $(0, 0)$. A function $g : \mathbb{C} \to \mathbb{C}$ belongs to $\mathcal{E}_1^{\mathrm{an}}$ if there exist a connected (open and preconnected) set $U \subseteq \mathbb{C}$ with $0 \in U$, a holomorphic function $h$ on $U$ agreeing with $g$ near $0$, and a point $z_1 \in U$ such that $h \in \mathcal{E}_1(z_1)$; the class $\mathcal{E}_2^{\mathrm{an}}$ on $\mathbb{C}^2$ is defined analogously. Clearly $\mathcal{E}_1(0) \subseteq \mathcal{E}_1^{\mathrm{an}}$ and $\mathcal{E}_2(0, 0) \subseteq \mathcal{E}_2^{\mathrm{an}}$, and $\mathcal{E}_1^{\mathrm{an}}$ includes removable singularities such as $(\sin t)/t$ at $t = 0$ as well as analytic continuations across branch cuts.
+
+\item \textbf{Meromorphic-germ elementary towers} $\mathcal{L}(z_0)$ and $\mathcal{L}^{\mathrm{an}}$. For each $z_0 \in \mathbb{C}$, let $\mathcal{O}_{z_0}$ be the integral domain of analytic function germs at $z_0$, let $\mathcal{M}_{z_0} = \mathrm{Frac}(\mathcal{O}_{z_0})$ be the differential field of meromorphic germs at $z_0$ equipped with the canonical derivation $D = d/dz$ (whose constant field is $\mathbb{C}$), and let $\mathbb{C}(z)_{z_0} \subseteq \mathcal{M}_{z_0}$ be the differential subfield of rational germs. An \emph{elementary tower} $K = K_0 \subseteq K_1 \subseteq \dots \subseteq K_r = L$ over a differential subfield $K$ of a characteristic-zero differential field $(\Omega, D)$ is a finite chain in which every step $K_{j+1} = K_j(\theta_j)$ shares the same field of constants as $K_j$ and is either:
+\end{enumerate}
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{algebraic}: $\theta_j$ is algebraic over $K_j$;
+\item \emph{logarithmic}: $D \theta_j = (D u_j) / u_j$ for some $u_j \in K_j \setminus \{0\}$; or
+\item \emph{exponential}: $\theta_j \ne 0$ and $(D \theta_j) / \theta_j = D u_j$ for some $u_j \in K_j$.
+
+\end{itemize}
+We say $g$ is \emph{Liouville at $z_0$} ($g \in \mathcal{L}(z_0)$) if $g$ is analytic at $z_0$ and its germ $[g]_{z_0} \in \mathcal{M}_{z_0}$ lies in some elementary tower $L$ over $\mathbb{C}(z)_{z_0}$, and \emph{Liouville-elementary} ($g \in \mathcal{L}^{\mathrm{an}}$) if there exist a connected open set $U \ni 0$, $h$ holomorphic on $U$ with $h = g$ near $0$, and $z_1 \in U$ with $h \in \mathcal{L}(z_1)$. We have the chain of inclusions
+\begin{equation*}
+\mathcal{E}_1(0) \subseteq \mathcal{E}_1^{\mathrm{an}} \subseteq \mathcal{L}^{\mathrm{an}}, \qquad \mathcal{E}_1(z_0) \subseteq \mathcal{L}(z_0). \tag{1.3}
+\end{equation*}
+Thus proving $g \in \mathcal{E}_1(0)$ establishes elementarity in all four classes, while proving $g \notin \mathcal{L}^{\mathrm{an}}$ refutes elementarity in $\mathcal{E}_1(0)$, $\mathcal{E}_1^{\mathrm{an}}$, $\mathcal{L}(0)$, and $\mathcal{L}^{\mathrm{an}}$ simultaneously.
+
+\subsection{Summary of Main Results}
+
+Our first theorem is a complete, self-contained formalization of Liouville's theorem on integration in finite terms in characteristic zero, together with the inclusions (1.3).
+
+\medskip
+\noindent\textbf{Theorem 1.2 (Liouville's theorem and analytic-continuation soundness).}\begingroup\itshape Let $(\Omega, D)$ be a field of characteristic zero equipped with a derivation $D$, and let $K \subseteq L$ be differential subfields linked by an elementary tower (so $\{x \in L : D x = 0\} = \{x \in K : D x = 0\}$). If $g \in K$ admits $y \in L$ with $D y = g$, then there exist $v_0 \in K$, an integer $m \ge 0$, constants $c_1, \dots, c_m \in K$ with $D c_i = 0$, and nonzero elements $v_1, \dots, v_m \in K \setminus \{0\}$ such that
+\begin{equation*}
+g = D v_0 + \sum_{i=1}^m c_i\, \frac{D v_i}{v_i}. \tag{1.4}
+\end{equation*}
+Furthermore, for every $z_0 \in \mathbb{C}$, the inclusions $\mathcal{E}_1(z_0) \subseteq \mathcal{L}(z_0)$ and $\mathcal{E}_1(0) \subseteq \mathcal{E}_1^{\mathrm{an}} \subseteq \mathcal{L}^{\mathrm{an}}$ hold.
+
+\endgroup\medskip
+Our second theorem proves existence and germ-uniqueness of local Picard sequences and establishes irreversibility of non-elementarity for all equations rational in $y$.
+
+\medskip
+\noindent\textbf{Theorem 1.3 (Irreversibility of non-elementarity for rational-in-$y$ equations).}\begingroup\itshape Every $f$ analytic at $(0, 0)$ admits a Picard sequence (1.2), unique up to germ equality at $0$, with each $\varphi_k$ analytic at $0$. Now suppose
+\begin{equation*}
+f(t, y) = \frac{\sum_{i=0}^{d_1} a_i(t)\, y^i}{\sum_{j=0}^{d_2} b_j(t)\, y^j}, \tag{1.5}
+\end{equation*}
+where $a_i, b_j \in \mathcal{L}(0)$ and $\sum_{j=0}^{d_2} b_j(0) \cdot 0^j = b_0(0) \ne 0$, and suppose that for every $k \ge 0$ the rational function $Y \mapsto (\sum_i [a_i]_0 Y^i) / (\sum_j [b_j]_0 Y^j)$ is nonconstant over $\mathcal{M}_0$ (explicitly, there exist $i, j$ with $[a_i]_0 [b_j]_0 \ne [a_j]_0 [b_i]_0$). Then for every Picard sequence $\{\varphi_k\}$ of $f$ and all integers $0 \le n \le m$, if $\varphi_m \in \mathcal{L}(0)$ then $\varphi_n \in \mathcal{L}(0)$; contrapositively, $\varphi_n \notin \mathcal{L}(0)$ implies $\varphi_m \notin \mathcal{L}(0)$ and $\varphi_m \notin \mathcal{E}_1(0)$ for all $m \ge n$. Moreover, for linear equations $f(t, y) = a(t) + b(t) y$ such that $a, b \in \mathcal{L}(z)$ for every $z \in \mathbb{C} \setminus F$ (where $F \subset \mathbb{C}$ is finite with $0 \notin F$) and $b(z_0) \ne 0$ for some $z_0 \notin F$, $\varphi_n \notin \mathcal{L}^{\mathrm{an}}$ implies $\varphi_m \notin \mathcal{L}^{\mathrm{an}}$ (hence $\varphi_m \notin \mathcal{E}_1^{\mathrm{an}}$) for all $m \ge n$.
+
+\endgroup\medskip
+Our third theorem gives a complete affirmative resolution of Question 1.1(2) for every $n \ge 1$, in both nonlinear entire and constant-linear entire form.
+
+\medskip
+\noindent\textbf{Theorem 1.4 (Complete resolution of Question 1.1(2) for every $n \ge 1$).}\begingroup\itshape For every integer $n \ge 1$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Nonlinear entire family with polynomial prefix and permanent failure.) Define recursively $p_0 = 0 \in \mathbb{C}[t]$ and $p_{k+1}(t) = \int_0^t (1 + p_k(s))\, ds = \sum_{j=1}^{k+1} t^j / j!$, set $N = (n - 1)^2 + 2$, and define
+\begin{equation*}
+f_n(t, y) = 1 + y + e^{t^N} \prod_{j=0}^{n-2} \bigl(y - p_j(t)\bigr) \in \mathcal{E}_2(0, 0) \subseteq \mathcal{E}_2^{\mathrm{an}}. \tag{1.6}
+\end{equation*}
+\end{enumerate}
+Then $f_n$ is entire on $\mathbb{C}^2$, every Picard sequence $\{\varphi_k\}$ of $f_n$ exists and satisfies $\varphi_k(t) = p_k(t) \in \mathcal{E}_1(0)$ for all $0 \le k < n$, while $\varphi_n \notin \mathcal{L}^{\mathrm{an}}$ (so $\varphi_n \notin \mathcal{E}_1^{\mathrm{an}}$ and $\varphi_n \notin \mathcal{E}_1(0)$), and in fact $\varphi_m \notin \mathcal{L}(0)$ and $\varphi_m \notin \mathcal{E}_1(0)$ for every $m \ge n$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Constant-linear entire Hermite-Gaussian family.) Define recursively $H_0(t) = 1$ and $H_{k+1}(t) = H_k'(t) + (2 t - 1) H_k(t)$, and set $f_n(t, y) = H_{n-1}(t) e^{t^2} + y \in \mathcal{E}_2(0, 0)$. Then for every Picard sequence $\{\varphi_k\}$ of $f_n$, one has $\varphi_k \in \mathcal{E}_1(0)$ for all $k < n$ and $\varphi_m \notin \mathcal{L}^{\mathrm{an}}$ (hence $\varphi_m \notin \mathcal{E}_1^{\mathrm{an}}$) for all $m \ge n$.
+
+\end{enumerate}
+Note on $n = 0$: since $\varphi_0 = 0 \in \mathcal{E}_1(0)$ always, $n = 1$ is the smallest possible failure index; for $n = 1$, both families give $f_1(t, y) = 1 + y + e^{t^2}$ and $f_1(t, y) = e^{t^2} + y$ with non-elementary Gaussian-type $\varphi_1$. For autonomous equations $y' = f(y)$ with elementary $f$, $\varphi_0 = 0$ and $\varphi_1(t) = f(0) t$ are always elementary, and $f(y) = e^{y^2}$ achieves the smallest possible autonomous threshold $n = 2$ (Proposition 5.1).
+
+\endgroup\medskip
+Our fourth theorem completely classifies all autonomous affine exponential, trigonometric, and hyperbolic equations and uncovers a quantized resonance jump from $n = 3$ to $n = 4$.
+
+\medskip
+\noindent\textbf{Theorem 1.5 (Autonomous affine exponential and trigonometric classification and quantized resonance).}\begingroup\itshape Let $c_0, c_+, c_-, \alpha \in \mathbb{C}$ with $\alpha \ne 0$, set
+\begin{equation*}
+f(y) = c_0 + c_+ e^{\alpha y} + c_- e^{-\alpha y}, \qquad v = f(0) = c_0 + c_+ + c_-, \tag{1.7}
+\end{equation*}
+and let $\{\varphi_k\}$ be any Picard sequence of $y' = f(y)$, $y(0) = 0$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Exact all-iterate classification.) The following four conditions are equivalent: (a) $\varphi_k \in \mathcal{E}_1(0)$ for all $k \ge 0$; (b) $\varphi_k \in \mathcal{E}_1^{\mathrm{an}}$ for all $k \ge 0$; (c) $\varphi_k \in \mathcal{L}^{\mathrm{an}}$ for all $k \ge 0$; (d) $(c_+ = 0 \text{ and } c_- = 0)$ or $v = 0$.
+\item (Exact failure threshold dichotomy.) Suppose $v \ne 0$ and $(c_+, c_-) \ne (0, 0)$, and call $(c_0, c_+, c_-)$ resonant if
+\begin{equation*}
+\bigl(c_- = 0 \text{ or } c_+ = 0\bigr) \quad\text{and}\quad \exists m \in \mathbb{N},\; m \ge 2 \text{ and } c_0 = m v. \tag{1.8}
+\end{equation*}
+\end{enumerate}
+\begin{itemize}[leftmargin=1.8em]
+\item If $(c_0, c_+, c_-)$ is non-resonant, the exact first non-elementary iterate is $n = 3$: $\varphi_0, \varphi_1, \varphi_2 \in \mathcal{E}_1(0)$ while $\varphi_3 \notin \mathcal{L}^{\mathrm{an}}$ (so $\varphi_3 \notin \mathcal{E}_1^{\mathrm{an}}$).
+\item If $(c_0, c_+, c_-)$ is resonant, the exact first non-elementary iterate jumps to $n = 4$: $\varphi_0, \varphi_1, \varphi_2, \varphi_3 \in \mathcal{E}_1(0)$ while $\varphi_4 \notin \mathcal{L}^{\mathrm{an}}$ (so $\varphi_4 \notin \mathcal{E}_1^{\mathrm{an}}$).
+\end{itemize}
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Trigonometric corollary.) For $f(y) = c_0 + a \cos(\omega y) + b \sin(\omega y)$ with $\omega \ne 0$, $a^2 + b^2 \ne 0$, and $c_0 + a \ne 0$ (in particular, whenever $a, b \in \mathbb{R}$ are not both zero and $c_0 + a \ne 0$), both modes $c_+ = (a - i b)/2$ and $c_- = (a + i b)/2$ are nonzero, so resonance never occurs and the exact threshold is always $n = 3$: $\varphi_0, \varphi_1, \varphi_2 \in \mathcal{E}_1(0)$ and $\varphi_3 \notin \mathcal{L}^{\mathrm{an}}$ (hence $\varphi_3 \notin \mathcal{E}_1^{\mathrm{an}}$).
+
+\end{enumerate}
+\endgroup\medskip
+For instance, $y' = e^y$ ($c_0 / v = 0$), $y' = 1 + e^y$ ($c_0 / v = 1/2$), $y' = 3 - e^y$ ($c_0 / v = 3/2$), $y' = \cos y$, and $y' = \cosh y$ all fail at $n = 3$, whereas $y' = 2 - e^y$ ($v = 1$, $c_0 / v = 2$) has
+\[
+\varphi_1(t) = t, \qquad \varphi_2(t) = 2 t + 1 - e^t, \qquad \varphi_3(t) = 2 t - 2 + e (1 + e^t) e^{-e^t} \in \mathcal{E}_1(0),
+\]
+and fails first at $\varphi_4(t) = \int_0^t \bigl(2 - \exp(2 s - 2 + e (1 + e^s) e^{-e^s})\bigr)\, ds \notin \mathcal{L}^{\mathrm{an}}$.
+
+Our fifth theorem relates constant-coefficient linear Picard iteration to iterated elementary integrability and classifies all exponential-polynomial forcings (recovering the polynomial case of Chen \cite[Theorem 8]{Chen2022} in the Picard setting together with exact failure indices).
+
+\medskip
+\noindent\textbf{Theorem 1.6 (Constant-coefficient linear stability and exponential-polynomial classification).}\begingroup\itshape
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Let $a$ be analytic at $0$, let $\lambda \in \mathbb{C}$, let $I^0(a) = a$ and $I^{k+1}(a)(t) = \int_0^t I^k(a)(s)\, ds$, and let $\{\varphi_k\}$ be any Picard sequence of $y' = a(t) + \lambda y$. If $\lambda = 0$, then $\varphi_k \in \mathcal{E}_1(0)$ for all $k$ if and only if $I^1(a) \in \mathcal{E}_1(0)$ (and analogously for $\mathcal{L}(0)$). If $\lambda \ne 0$, then $\varphi_k \in \mathcal{E}_1(0)$ for all $k \ge 0$ if and only if $I^m(a) \in \mathcal{E}_1(0)$ for all $m \ge 1$ (and analogously for $\mathcal{L}(0)$).
+\item Let $P, Q \in \mathbb{C}[t]$ and $\lambda \in \mathbb{C}$, and let $\{\varphi_k\}$ be any Picard sequence of $y' = P(t) e^{Q(t)} + \lambda y$.
+\end{enumerate}
+\begin{itemize}[leftmargin=1.8em]
+\item If $\lambda \ne 0$, then $\varphi_k \in \mathcal{E}_1(0)$ for all $k \ge 0$ (equivalently in $\mathcal{E}_1^{\mathrm{an}}$, $\mathcal{L}^{\mathrm{an}}$, or $\mathcal{L}(0)$) if and only if $P = 0$ or $\deg Q \le 1$.
+\item If $\lambda = 0$, then $\varphi_k \in \mathcal{E}_1(0)$ for all $k \ge 0$ (equivalently in $\mathcal{E}_1^{\mathrm{an}}$, $\mathcal{L}^{\mathrm{an}}$, or $\mathcal{L}(0)$) if and only if there exists $R \in \mathbb{C}[t]$ such that $P = R' + R Q'$.
+\item Whenever $P \ne 0$, $\deg Q \ge 2$, and $\lambda \ne 0$, there exists $n \ge 1$ such that $\varphi_k \in \mathcal{E}_1(0)$ for all $k < n$ and $\varphi_m \notin \mathcal{L}^{\mathrm{an}}$ for all $m \ge n$.
+
+\end{itemize}
+\endgroup\medskip
+Our sixth theorem moves to variable-coefficient rational linear equations $y' = a(t) + b(t) y$, showing that two distinct finite poles in $b(t)$ mark the exact phase transition where logarithmic mixing produces dilogarithms, and realizing every threshold $n \ge 3$ over $\mathbb{Q}(t)$.
+
+\medskip
+\noindent\textbf{Theorem 1.7 (Rational linear equations, two-pole odd-parity dichotomy, and every threshold $n \ge 3$).}\begingroup\itshape
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Polynomial $b$ and rational $a$.) For all $a(t) = A(t)/B(t) \in \mathbb{C}(t)$ with $B(0) \ne 0$ and all $b \in \mathbb{C}[t]$, every Picard iterate of $y' = a(t) + b(t) y$ belongs to $\mathcal{E}_1(0)$ (lying in $\mathbb{C}[t, \{\log(1 - t/p) : B(p) = 0\}]$).
+\item (Single-pole rational linear equations.) For all $A, B \in \mathbb{C}[t]$, every $p \in \mathbb{C} \setminus \{0\}$, and every integer $N \ge 0$, every Picard iterate of $y' = \frac{A(t)}{(t - p)^N} + \frac{B(t)}{(t - p)^N}\, y$ belongs to $\mathcal{E}_1(0)$ (lying in $\mathbb{C}[(t - p)^{\pm 1}, \log(1 - t/p)]$, with poles of arbitrarily high order permitted in both $a$ and $b$).
+\item (Exact two-pole odd-parity classification.) Let $a \in \mathbb{C}[t]$ and let $\{\varphi_k\}$ be any Picard sequence of
+\begin{equation*}
+y' = a(t) + \frac{2 t}{t^2 - 1}\, y, \qquad y(0) = 0. \tag{1.9}
+\end{equation*}
+\end{enumerate}
+Then the following are equivalent: (a) $\varphi_k \in \mathcal{E}_1(0)$ for all $k \ge 0$; (b) $\varphi_k \in \mathcal{E}_1^{\mathrm{an}}$ for all $k \ge 0$; (c) $\varphi_k \in \mathcal{L}^{\mathrm{an}}$ for all $k \ge 0$; (d) $\varphi_k \in \mathcal{L}(0)$ for all $k \ge 0$; (e) $a$ is odd ($a(-t) = -a(t)$ for all $t \in \mathbb{C}$). Moreover, whenever $a$ is not odd, there exists $n \ge 3$ such that $\varphi_k \in \mathcal{E}_1(0)$ for all $k < n$ and $\varphi_m \notin \mathcal{L}^{\mathrm{an}}$ for all $m \ge n$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Every threshold $n \ge 3$ over $\mathbb{Q}(t)$.) For every integer $n \ge 3$, there exists an explicit even polynomial $a_n \in \mathbb{Q}[t]$ of degree $2(n - 3)$ such that every Picard sequence of $y' = a_n(t) + \frac{2 t}{t^2 - 1} y$ satisfies $\varphi_k \in \mathcal{E}_1(0)$ for all $k < n$ and $\varphi_m \notin \mathcal{L}^{\mathrm{an}}$ for all $m \ge n$.
+
+\end{enumerate}
+\endgroup\medskip
+Our seventh theorem establishes the universal logarithmic barrier for autonomous rational equations $y' = P(y) / Q(y)$ and constructs explicit autonomous rational equations realizing exact failure thresholds $n = 3$, $n = 4$, and $n = 5$.
+
+\medskip
+\noindent\textbf{Theorem 1.8 (Autonomous rational logarithmic barrier and exact thresholds $n = 3, 4, 5$).}\begingroup\itshape
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Logarithmic barrier.) Let $P, Q \in \mathbb{C}[y]$ be coprime with $Q(0) \ne 0$, and let $\{\varphi_k\}$ be any Picard sequence of $y' = P(y) / Q(y)$, $y(0) = 0$. The following are equivalent: (a) $\varphi_k \in \mathcal{E}_1(0)$ for all $k \ge 0$; (b) $\varphi_k \in \mathcal{E}_1^{\mathrm{an}}$ for all $k \ge 0$; (c) $\varphi_k \in \mathcal{L}^{\mathrm{an}}$ for all $k \ge 0$; (d) $\varphi_k \in \mathcal{L}(0)$ for all $k \ge 0$; (e) $[\varphi_k]_0 \in \mathbb{C}(t)_0$ is a rational germ for every $k \ge 0$. Explicitly, if some $[\varphi_k]_0 \notin \mathbb{C}(t)_0$, let $k_0 \ge 2$ be the least such index; then $\varphi_k \in \mathcal{E}_1(0)$ for all $k \le k_0$ (with $\varphi_{k_0}$ a rational-plus-logarithmic function), whereas $\varphi_{k_0 + 1} \notin \mathcal{L}^{\mathrm{an}}$ and $\varphi_m \notin \mathcal{L}(0)$ (hence $\varphi_m \notin \mathcal{E}_1(0)$) for all $m \ge k_0 + 1$.
+\item (Threshold $n = 3$: simple poles.) Whenever $P, Q \in \mathbb{C}[y]$ are coprime with $Q(0) \ne 0$, $P(0) \ne 0$, and $Q$ has at least one simple root $q$ ($Q(q) = 0$, $Q'(q) \ne 0$), one has $\varphi_k \in \mathcal{E}_1(0)$ for $k < 3$, $\varphi_3 \notin \mathcal{L}^{\mathrm{an}}$, and $\varphi_m \notin \mathcal{L}(0)$ for all $m \ge 3$.
+\item (Threshold $n = 4$: pure higher-order poles.) For every $c, q \in \mathbb{C} \setminus \{0\}$ and every integer $m \ge 2$, every Picard sequence of $y' = c / (y - q)^m$ satisfies $[\varphi_2]_0 \in \mathbb{C}(t)_0$, $\varphi_k \in \mathcal{E}_1(0)$ for all $k < 4$, $\varphi_4 \notin \mathcal{L}^{\mathrm{an}}$, and $\varphi_k \notin \mathcal{L}(0)$ for all $k \ge 4$.
+\item (Threshold $n = 5$: explicit single-pole rational function over $\mathbb{Q}$.) Define
+\begin{equation*}
+f_5(y) = \frac{189}{4394} - \frac{10092}{2197 (1 - y)^2} + \frac{24389}{4394 (1 - y)^3} \in \mathbb{Q}(y) \setminus \mathbb{Q}[y]. \tag{1.10}
+\end{equation*}
+\end{enumerate}
+Then $f_5(0) = 1$, and every Picard sequence of $y' = f_5(y)$ has rational iterates $[\varphi_k]_0 \in \mathbb{C}(t)_0$ for $k = 0, 1, 2, 3$ (with $\varphi_2, \varphi_3 \in \mathbb{Q}(t)$), elementary iterates $\varphi_k \in \mathcal{E}_1(0)$ for all $k < 5$ (with $[\varphi_4]_0 \notin \mathbb{C}(t)_0$), non-elementary fifth iterate $\varphi_5 \notin \mathcal{L}^{\mathrm{an}}$, and $\varphi_m \notin \mathcal{L}(0)$ for all $m \ge 5$.
+
+\endgroup\medskip
+Our eighth theorem resolves the generic additive-shift problem of Question 1.1(1) for all autonomous rational equations, proving that polynomials are the unique rational functions whose shifted Picard iterates remain elementary and identifying $k = 4$ as the exact universal cutoff.
+
+\medskip
+\noindent\textbf{Theorem 1.9 (Sharp generic polynomial rigidity for autonomous rational equations).}\begingroup\itshape Let $P, Q \in \mathbb{C}[y]$ be coprime with $Q(0) \ne 0$, and set $f(y) = P(y) / Q(y)$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Characterizations of polynomials.) The following three conditions are equivalent:
+\end{enumerate}
+\begin{itemize}[leftmargin=1.8em]
+\item (a) $f$ is a polynomial ($\deg Q = 0$);
+\item (b) for every $\lambda \in \mathbb{C}$ and every Picard sequence $\{\varphi_k\}$ of $y' = f(y) + \lambda$, one has $\varphi_k \in \mathcal{E}_1(0)$ for all $k \ge 0$;
+\item (c) the set $\bigl\{\lambda \in \mathbb{C} : \exists \varphi \text{ Picard sequence of } y' = f(y) + \lambda \text{ with } \varphi_4 \in \mathcal{L}(0)\bigr\}$ is unbounded in $\mathbb{C}$.
+\end{itemize}
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Quantitative large-shift obstruction.) If $\deg Q \ge 1$, there exists an explicit threshold $R > 0$ such that for every $\lambda \in \mathbb{C}$ with $|\lambda| > R$ and every Picard sequence $\{\varphi_k\}$ of $y' = f(y) + \lambda$, one has $\varphi_4 \notin \mathcal{L}(0)$, $\varphi_4 \notin \mathcal{E}_1(0)$, and $\neg\bigl(\varphi_3 \in \mathcal{L}^{\mathrm{an}} \wedge \varphi_4 \in \mathcal{L}^{\mathrm{an}}\bigr)$.
+\item (Sharpness of the index $k = 4$.) For $f(y) = (1 - y)^{-2}$, every $\lambda \in \mathbb{C}$ and every Picard sequence $\{\varphi_k\}$ of $y' = (1 - y)^{-2} + \lambda$ satisfies $\varphi_k \in \mathcal{E}_1(0)$ for all $k \le 3$.
+
+\end{enumerate}
+
+\endgroup\medskip
+\section{Differential Algebra and Liouville's Theorem in Characteristic Zero}
+
+We begin by proving Theorem 1.2 (following Rosenlicht's algebraic proof \cite{Rosenlicht1968,Rosenlicht1972}; see also Ostrowski \cite{Ostrowski1946} and Bronstein \cite[Chapter 5]{Bronstein2005}) and establishing the meromorphic-germ bridge to complex analysis.
+
+Let $(\Omega, D)$ be a characteristic-zero field with derivation $D$ (so $D(x + y) = D x + D y$ and $D(x y) = (D x) y + x (D y)$, whence $D$ satisfies the standard quotient, integer-power, and logarithmic-derivative identities $D(u v)/(u v) = D u / u + D v / v$ and $D(u^k)/u^k = k D u / u$ for $u, v \ne 0$, $k \in \mathbb{Z}$). For any field $(F, D)$, say $g \in F$ \emph{has Liouville form in $F$} if there exist $v_0 \in F$, $m \ge 0$, constants $c_1, \dots, c_m \in \ker D$, and $v_1, \dots, v_m \in F^\times$ such that $g = D v_0 + \sum_{i=1}^m c_i D v_i / v_i$. By induction along an elementary tower $K = K_0 \subseteq \dots \subseteq K_r = L$, Theorem 1.2 reduces to descending a Liouville form of $g \in K$ across a single step $K \subseteq K(\theta)$ with $\ker D|_{K(\theta)} = \ker D|_K$.
+
+\subsection{Algebraic Descent via Trace and Norm}
+
+\medskip
+\noindent\textbf{Lemma 2.1 (Algebraic descent).}\begingroup\itshape Let $K \subseteq F$ be a finite field extension of characteristic zero equipped with a derivation $D$ extending $D|_K$ such that $\ker D|_F = \ker D|_K$. If $g \in K$ has Liouville form in $F$, then $g$ has Liouville form in $K$.
+
+\endgroup\medskip
+\begin{proof}[Proof]
+Embed $F$ over $K$ into its normal closure $E / K$, which is finite Galois of degree $n = [E : K] \ge 1$ in characteristic zero, and set $G = \mathrm{Gal}(E / K)$. Because $E / F$ is finite separable, $D$ extends uniquely to a derivation $D_E$ on $E$: for each simple extension $F(\alpha)$ with minimal polynomial $\mu \in F[X]$, $\mu'(\alpha) \ne 0$ and setting $D_E(\alpha) = -\mu^D(\alpha) / \mu'(\alpha)$ (where $\mu^D$ applies $D$ coefficientwise) yields the unique extending derivation. For every $\sigma \in G$, the conjugate $D_\sigma = \sigma \circ D_E \circ \sigma^{-1}$ is a derivation on $E$ agreeing with $D_E$ on $K$, and hence on all of $E$ by separability of $E / K$ (if $p \in K[X]$ is the minimal polynomial of $x \in E$, then $0 = (D_\sigma - D_E)(p(x)) = p'(x)(D_\sigma - D_E)(x)$ with $p'(x) \ne 0$). Thus every $\sigma \in G$ commutes with $D_E$. Now let $g = D v_0 + \sum_{i=1}^m c_i D v_i / v_i$ with $v_0 \in F$, $v_i \in F^\times$, and $c_i \in \ker D|_F = \ker D|_K$. Since $\sigma$ fixes both $g$ and every $c_i \in K$, applying $\sigma$, summing over $\sigma \in G$, and dividing by $n \in \mathbb{Q}^\times$ yields
+\begin{equation*}
+g = D\left(\frac{1}{n}\, \mathrm{Tr}_{E/K}(v_0)\right) + \sum_{i=1}^m \frac{c_i}{n}\, \frac{D\bigl(\mathrm{N}_{E/K}(v_i)\bigr)}{\mathrm{N}_{E/K}(v_i)}, \tag{2.1}
+\end{equation*}
+where $\mathrm{Tr}_{E/K}(v_0) = \sum_{\sigma \in G} \sigma(v_0) \in K$ and $\mathrm{N}_{E/K}(v_i) = \prod_{\sigma \in G} \sigma(v_i) \in K^\times$ are $G$-invariant and therefore belong to $K$, while $D(c_i / n) = 0$.
+\end{proof}
+
+\subsection{Rational-Function Derivations and Transcendental Descent}
+
+If $\theta \in \Omega$ is algebraic over $K$, Lemma 2.1 finishes the step. Assume therefore that $\theta$ is transcendental over $K$, so $K(\theta) \cong \mathrm{Frac}(K[X])$ as differential fields with $D_T(P) = P^D + T P'$ on $K[X]$, where $T = C(a)$ (with $a = D u / u \in K$) in the logarithmic case and $T = C(b) X$ (with $b = D u \in K$) in the exponential case. Let $c_1, \dots, c_m \in \ker D|_{K(\theta)} = \ker D|_K$ and $v_0 \in K(X)$, $v_1, \dots, v_m \in K(X)^\times$ satisfy $g = D_T v_0 + \sum_{i=1}^m c_i D_T v_i / v_i$ in $K(X)$.
+
+Factoring each $v_i = \alpha_i \prod_P P^{e_{i, P}}$ into a nonzero scalar $\alpha_i \in K^\times$ and distinct monic irreducible polynomials $P \in K[X]$ rewrites $\sum_i c_i D_T v_i / v_i = \sum_i c_i (D \alpha_i)/\alpha_i + \sum_P \gamma_P D_T P / P$ with constants $\gamma_P = \sum_i e_{i, P} c_i \in \ker D|_K$. Similarly, Hermite-style partial-fraction expansion of $v_0 \in K(X)$ writes $v_0 = Q + \sum_P \sum_{j=1}^{r_P} A_{P, j} / P^j$ with $Q, A_{P, j} \in K[X]$, $\deg A_{P, j} < \deg P$, and monic irreducible $P$.
+
+\medskip
+\noindent\textbf{Lemma 2.2 (Irreducible pole multiplicity).}\begingroup\itshape Let $P \in K[X]$ be monic irreducible.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item If $T = C(a)$ (logarithmic case), then $P \nmid D_T P$ for every monic irreducible $P$ (since $\deg(D_T P) < \deg P$, and $D_T P \ne 0$: if $D_T P = 0$ with $k = \deg P \ge 1$, the coefficient of $X^{k-1}$ gives $D(p_{k-1}) + k a = 0$, so $\theta' = D(-p_{k-1}/k)$ and $D(\theta + p_{k-1}/k) = 0$, forcing $\theta + p_{k-1}/k \in K$ and contradicting transcendence of $\theta$).
+\item If $T = C(b) X$ (exponential case), then $P \nmid D_T P$ for every monic irreducible $P \ne X$ (if $P \mid D_T P$, then since $\deg(D_T P) \le \deg P$ and $P$ is monic of degree $k \ge 1$ with leading term of $D_T P$ equal to $k b X^k$, one has $D_T P = k b P$; examining the nonzero constant term $p_0 \in K^\times$ of $P \ne X$ gives $D p_0 = k b p_0$, so $D(\theta^k / p_0) = 0$, forcing $\theta^k / p_0 \in \ker D \subseteq K$ and contradicting transcendence of $\theta$).
+
+\end{enumerate}
+Whenever $P \nmid D_T P$, if $A \in K[X]$ is nonzero with $\deg A < \deg P$ and $j \ge 1$, then $D_T(A / P^j) = (P D_T A - j A D_T P) / P^{j+1}$ has exact $P$-adic valuation $-(j + 1) \le -2$ because $P \nmid j A D_T P$ in characteristic zero.
+
+\endgroup\medskip
+\begin{proof}[Proof]
+All statements follow from unique factorization in $K[X]$ and $\mathrm{char}(K) = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.2]
+In the logarithmic step ($T = C(a)$, $a = D u / u$), Lemma 2.2(1) applies to every monic irreducible $P$: since $g \in K$ has $P$-adic valuation $\ge 0$ and each $\gamma_P D_T P / P$ has valuation $\ge -1$, the highest-order polar term $A_{P, r_P} / P^{r_P}$ of $v_0$ must vanish, so $v_0 = Q \in K[X]$. Then $\sum_P \gamma_P D_T P / P = g - D_T Q \in K[X]$ forces $\gamma_P = 0$ for all $P$ (as $P \nmid D_T P$), so $g = D_T Q + \sum_i c_i D \alpha_i / \alpha_i$. Comparing degrees in $D_T Q = g \in K$ forces $\deg Q \le 1$: if $\deg Q = k \ge 2$ with leading coefficient $q_k \ne 0$, the $X^k$-coefficient gives $D q_k = 0$ and the $X^{k-1}$-coefficient gives $D q_{k-1} + k q_k a = 0$, again making $D(\theta + q_{k-1}/(k q_k)) = 0$ and contradicting transcendence. Thus $Q = c_0 X + w_0$ with $D c_0 = 0$ and $w_0 \in K$, yielding $g = D w_0 + c_0 (D u / u) + \sum_i c_i (D \alpha_i / \alpha_i)$, a Liouville form in $K$.
+
+In the exponential step ($T = C(b) X$, $b = D u$), Lemma 2.2(2) kills all polar terms of $v_0$ and all $\gamma_P$ at every monic irreducible $P \ne X$, reducing $v_0$ to a Laurent polynomial $\sum_{k \in \mathbb{Z}} q_k X^k$ (finitely supported) and the logarithmic sum to $\gamma_X (D_T X)/X + \sum_i c_i D \alpha_i / \alpha_i = \gamma_X b + \sum_i c_i D \alpha_i / \alpha_i \in K$. Since $D_T(q_k X^k) = (D q_k + k b q_k) X^k$, taking the $X^0$-coefficient yields $g = D(q_0 + \gamma_X u) + \sum_i c_i D \alpha_i / \alpha_i$, again a Liouville form in $K$. Induction over the tower establishes (1.4).
+
+For the analytic bridge (1.3), every nonzero analytic germ at $z_0$ has isolated zeros (by the identity principle), so $\mathcal{O}_{z_0}$ is an integral domain and $D[g]_{z_0} = [g']_{z_0}$ extends uniquely to $\mathcal{M}_{z_0}$ with $\ker D = \mathbb{C}$ (if $D([p]/[q]) = 0$, then $(p/q)' = 0$ on a punctured disk, hence $p' q - p q' = 0$ near $z_0$, so $p = c q$ for $c \in \mathbb{C}$ by local power-series comparison). Structural induction on $g \in \mathcal{E}_1(z_0)$ yields $[g]_{z_0} \in L$ for an elementary tower $L$ over $\mathbb{C}(z)_{z_0}$: constants and $z \mapsto z$ lie in $\mathbb{C}(z)_{z_0}$, field operations stay in the compositum of two towers (obtained by replaying the generators of the second tower over the first, keeping constant field $\mathbb{C}$), $\exp$ and $\log$ join directly, and for composition $f \circ g$ with $g \in \mathcal{E}_1(z_0)$ and $f \in \mathcal{E}_1(g(z_0))$, structural induction on $f$ (generalized over arbitrary $g \in \mathcal{L}(z_0)$) replays constants, identity $[g]_{z_0}$, field operations, exponential steps $[e^{f_1 \circ g}]_{z_0} \ne 0$ with $D[e^{f_1 \circ g}] / [e^{f_1 \circ g}] = D[f_1 \circ g]$, and logarithmic steps $[\log(f_1 \circ g)]_{z_0}$ (when $(f_1 \circ g)(z_0) \in \mathbb{C} \setminus (-\infty, 0]$) with $D[\log(f_1 \circ g)] = D[f_1 \circ g] / [f_1 \circ g]$. This gives $\mathcal{E}_1(z_0) \subseteq \mathcal{L}(z_0)$ and immediately $\mathcal{E}_1(0) \subseteq \mathcal{E}_1^{\mathrm{an}} \subseteq \mathcal{L}^{\mathrm{an}}$ (with every negative theorem proved for $\mathcal{L}(0)$ and $\mathcal{L}^{\mathrm{an}}$ simultaneously excluding arbitrary implicit algebraic extensions of every degree).
+\end{proof}
+
+\subsection{Two-Sided Transfer of Elementary Towers Along Analytic Continuation}
+
+A recurring subtlety in refuting $g \in \mathcal{L}^{\mathrm{an}}$ is that the basepoint $z_1 \in U$ at which $h \in \mathcal{L}(z_1)$ holds need not be $0$, and may even coincide with an apparent singularity of a differential polynomial. Two general lemmas resolve this cleanly.
+
+\medskip
+\noindent\textbf{Lemma 2.3 (Openness of $\mathcal{L}(z_1)$).}\begingroup\itshape If $h \in \mathcal{L}(z_1)$, then $h \in \mathcal{L}(z_2)$ for all $z_2$ in a neighborhood of $z_1$.
+
+\endgroup\medskip
+\begin{proof}[Proof]
+Let $L = K_r$ be an elementary tower over $\mathbb{C}(z)_{z_1}$ containing $[h]_{z_1}$. Represent each tower generator $\theta_j = [p_j]_{z_1} / [q_j]_{z_1}$ with $p_j, q_j$ analytic on a disk $B(z_1, \delta)$ and $q_j \not\equiv 0$, along with finite holomorphic representatives of the logarithmic, exponential, or algebraic witness equations and of $[h]_{z_1} \in K_r$. Because finitely many nonzero analytic functions vanish at only finitely many points near $z_1$ (in fact, on a punctured disk $0 < |z - z_1| < \delta'$ none of them vanish), at every $z_2$ with $0 < |z - z_1| < \delta'$ the same functions $p_j / q_j$ are holomorphic, satisfy the exact same tower relations in $\mathcal{M}_{z_2}$, and generate an elementary tower over $\mathbb{C}(z)_{z_2}$ containing $[h]_{z_2}$. Combining with $z_2 = z_1$ gives all $z_2 \in B(z_1, \delta')$.
+\end{proof}
+
+In particular, whenever $h \in \mathcal{L}(z_1)$ on a connected open set $U$ and $S \subset \mathbb{C}$ is any finite (or locally discrete) exceptional set, there exists $z_2 \in U \setminus S$ with $h \in \mathcal{L}(z_2)$ (and $h' \in \mathcal{L}(z_2)$, since elementary towers are closed under $D$).
+
+We also record the standard Risch/Liouville corollaries that drive our non-elementarity proofs.
+
+\medskip
+\noindent\textbf{Lemma 2.4 (Exponential and logarithmic descent specializations).}\begingroup\itshape Let $(\Omega, D)$ be a characteristic-zero differential field, $K \subseteq \Omega$ a differential subfield containing all constants $\ker D$, and $\theta \in \Omega$ transcendental over $K$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Exponential transcendence criterion.) If $\theta \ne 0$, $D \theta = b \theta$ with $b \in K$, and no integer $n \ge 1$ admits $y \in K^\times$ with $D y / y = n b$, then $\theta$ is transcendental over $K$ and $\ker D|_{K(\theta)} = \ker D|_K$.
+\item (Exponential Risch ODE.) Under (1), if $g = \sum_{j \in \mathbb{Z}} a_j \theta^j$ (finite sum, $a_j \in K$) is an elementary integral over $K(\theta)$ (that is, $D y = g$ for some $y$ in an elementary tower over $K(\theta)$), then for every $j \ne 0$ there exists $u_j \in K$ such that $D u_j + j b u_j = a_j$, and $a_0$ has Liouville form in $K$.
+\item (Exponential logarithmic-derivative descent.) Under (1), if $w \in K(\theta)^\times$ satisfies $D w / w \in K$, then $D w / w = m b + D y / y$ for some $m \in \mathbb{Z}$ and $y \in K^\times$.
+\item (Logarithmic transcendence and linear-pole descent.) If $D \theta = d \in K$ and no $w \in K$ satisfies $D w = d$, then $\theta$ is transcendental over $K$ and $\ker D|_{K(\theta)} = \ker D|_K$. Moreover:
+\end{enumerate}
+\begin{itemize}[leftmargin=1.8em]
+\item If $g \in K$ satisfies $D y = g$ with $y \in K(\theta)$, then $g = c d + D w$ for some $c \in \ker D$ and $w \in K$. If $g = a_1 \theta + a_0$ ($a_1, a_0 \in K$) has Liouville form in $K(\theta)$, then there exist $\gamma \in \ker D$ and $q_1 \in K$ such that $D q_1 + 2 \gamma d = a_1$, and $g - D(\gamma \theta^2 + q_1 \theta) = a_0 - q_1 d$ has Liouville form in $K$.
+\item If $g = g_0 + \sum_{j=1}^M a_j (\theta + b)^{-j}$ ($a_j, b \in K$, $M \ge 1$, with $g_0 \in K(\theta)$ having no pole at $\theta + b$) has Liouville form in $K(\theta)$ and $h = d + D b \in K^\times$, then for $M = 1$ there exists $c \in \ker D$ with $a_1 = c h$, and for $M \ge 2$ there exist $u_1, \dots, u_{M - 1} \in K$ and $c \in \ker D$ such that
+\begin{equation*}
+-(M - 1) h u_{M - 1} = a_M, \qquad D u_j - (j - 1) h u_{j - 1} = a_j \;\; (2 \le j \le M - 1), \qquad D u_1 + c h = a_1. \tag{2.2}
+\end{equation*}
+
+\end{itemize}
+\endgroup\medskip
+\begin{proof}[Proof]
+(1) Suppose $P(\theta) = 0$ for a monic $P \in K[X]$ of minimal degree $n \ge 1$. Then $D_T P(\theta) = 0$ with $T = C(b) X$ has leading coefficient $n b$, so $D_T P = n b P$; since $P(0) \in K^\times$ by minimality, $D(P(0)) / P(0) = n b$, contradiction. For $r = A / B \in K(\theta)^\times$ with $\gcd(A, B) = 1$ and $D r = 0$, $B D_T A = A D_T B$ implies $B \mid D_T B$, so $B$ is a monomial $X^k$ and $A = \sum q_j X^j$ satisfies $D q_j + (j - k) b q_j = 0$, forcing $j = k$ and $r = q_k \in \ker D$.
+
+(2) By Theorem 1.2, $g = D v_0 + \sum_i c_i D v_i / v_i$ in $K(\theta)$. As in the proof of Theorem 1.2, every pole of $v_0$ and every logarithmic derivative at any monic irreducible $P \ne X$ cancels because no $j \ne 0$ occurs in poles away from $X$; writing $v_0 = \sum_{j \in \mathbb{Z}} u_j X^j$ yields $D u_j + j b u_j = a_j$ for every $j \ne 0$, and the $X^0$-term gives a Liouville form for $a_0$ in $K$.
+
+(3) Factoring $w = y \theta^m \prod_{P \ne X} P^{e_P}$ with $y \in K^\times$ gives $D w / w = D y / y + m b + \sum_{P \ne X} e_P D_T P / P \in K$; since $P \nmid D_T P$ for $P \ne X$ by Lemma 2.2(2), every $e_P = 0$.
+
+(4) Transcendence and constant-field preservation hold similarly: if $P(\theta) = 0$ is monic of minimal degree $n \ge 1$, then $D_T P = 0$ gives $D(p_{n-1}) + n d = 0$, so $D(-p_{n-1}/n) = d$; and if $D_T(A/B) = 0$ with $B$ monic and $\gcd(A, B) = 1$, then $B \mid D_T B$ with $\deg D_T B < \deg B$ gives $D_T B = 0$, hence $B = 1$, and then $D_T A = 0$ gives $A \in \ker D$. For $g = a_1 \theta + a_0$ in Liouville form $D v_0 + \sum_P \gamma_P D_T P / P + \sum_i c_i D \alpha_i / \alpha_i$, Lemma 2.2(1) forces $v_0 = Q \in K[X]$ and $\gamma_P = 0$; comparing degrees gives $\deg Q \le 2$, with $D q_2 = 0$ and $D q_1 + 2 q_2 d = a_1$ (yielding $D(q_1) = a_1 - 2 q_2 d$), and the constant term gives a Liouville form in $K$. Finally, for $g = g_0 + \sum_{j=1}^M a_j (\theta + b)^{-j}$ with $D_T(X + C(b)) = C(h) \ne 0$, the monic linear polynomial $P_0 = X + C(b)$ is the unique irreducible with a pole in $g$; writing the $P_0$-polar part of $v_0$ as $\sum_{j=1}^r u_j P_0^{-j}$ ($u_j \in K$) and the $P_0$-logarithmic term as $c D_T P_0 / P_0 = c h P_0^{-1}$, one has $D_T(u_j P_0^{-j}) = (D u_j) P_0^{-j} - j h u_j P_0^{-(j+1)}$. Matching the coefficients of $P_0^{-j}$ yields $r \le M - 1$ (since $h \ne 0$) and the exact relations (2.2) (with $u_j$ shifted in index: $a_j = D u_j - (j - 1) h u_{j-1}$ for $2 \le j \le M$, where $u_M = 0$, and $a_1 = D u_1 + c h$).
+\end{proof}
+
+\section{Existence, Uniqueness, and Rational-in-$y$ Irreversibility (Theorem 1.3)}
+
+\begin{proof}[Proof of Theorem 1.3]
+If $g$ is analytic at $0$, expanding $g(z) = \sum_{k=0}^\infty c_k z^k$ on $B(0, r)$ defines the convergent power series $G(z) = \sum_{k=0}^\infty \frac{c_k}{k + 1} z^{k+1}$ on $B(0, r)$ with $G(0) = 0$ and $G'(z) = g(z)$. Since $f$ is analytic at $(0, 0)$, iterating this local primitive operator from $\varphi_0 = 0$ yields an analytic sequence $\{\varphi_k\}$ satisfying (1.2). If $\{\psi_k\}$ is any second Picard sequence, induction on $k$ shows $\varphi_k = \psi_k$ near $0$, as $(\varphi_{k+1} - \psi_{k+1})(0) = 0$ and $(\varphi_{k+1} - \psi_{k+1})' = 0$ near $0$.
+
+For rational-in-$y$ downward closure, it suffices by backward induction to prove that $\varphi_{k+1} \in \mathcal{L}(0)$ implies $\varphi_k \in \mathcal{L}(0)$. Suppose $\varphi_{k+1} \in \mathcal{L}(0)$. Because each coefficient $a_i, b_j \in \mathcal{L}(0)$ and $\varphi_{k+1} \in \mathcal{L}(0)$, taking the compositum of finitely many elementary towers over $\mathbb{C}(z)_0$ gives a single elementary tower $L$ over $\mathbb{C}(z)_0$ containing all $[a_i]_0$, all $[b_j]_0$, and $[\varphi_{k+1}]_0$, hence also $w = D[\varphi_{k+1}]_0 = [\varphi_{k+1}']_0 \in L$ (as $L$ is a differential subfield). Since $\varphi_k(0) = 0$ and $b_0(0) \ne 0$, the denominator $B(z) = \sum_{j=0}^{d_2} b_j(z) \varphi_k(z)^j$ is nonzero near $0$, so differentiating $\varphi_{k+1}$ yields the polynomial relation in $\mathcal{M}_0$:
+\begin{equation*}
+R\bigl([\varphi_k]_0\bigr) = 0, \qquad R(Y) = \sum_{i=0}^{d_1} [a_i]_0 Y^i - w \sum_{j=0}^{d_2} [b_j]_0 Y^j \in L[Y]. \tag{3.1}
+\end{equation*}
+We claim $R \ne 0$ in $L[Y]$. Otherwise $[a_i]_0 = w [b_i]_0$ for every $i$ (extending by zero beyond $d_1, d_2$), whence $[a_i]_0 [b_j]_0 = w [b_i]_0 [b_j]_0 = [a_j]_0 [b_i]_0$ for all $i, j$, contradicting the nonconstancy hypothesis. Therefore $[\varphi_k]_0$ is algebraic over $L$, so $L([\varphi_k]_0)$ is a one-step algebraic extension of $L$ (still having constant field $\mathbb{C} \subseteq \mathcal{M}_0$), hence an elementary tower over $\mathbb{C}(z)_0$. Thus $\varphi_k \in \mathcal{L}(0)$.
+
+Finally, let $f(t, y) = a(t) + b(t) y$ with $a, b \in \mathcal{L}(z)$ for all $z \in \mathbb{C} \setminus F$ ($F \subset \mathbb{C}$ finite, $0 \notin F$) and $b(z_0) \ne 0$ for some $z_0 \notin F$. Since $\mathbb{C} \setminus F$ is connected and $b$ is holomorphic and not identically zero on $\mathbb{C} \setminus F$, $b$ has isolated zeros on $\mathbb{C} \setminus F$. Suppose $\varphi_{k+1} \in \mathcal{L}^{\mathrm{an}}$ via a connected open set $V \ni 0$, a holomorphic function $h$ on $V$ with $h = \varphi_{k+1}$ near $0$, and $z_1 \in V$ with $h \in \mathcal{L}(z_1)$. Removing a finite set preserves open connectedness in $\mathbb{C}$, so $V_0 = V \setminus F$ is open and connected with $0 \in V_0$. On a small open disk $B(0, \delta) \subseteq V_0$, $\varphi_k$ is holomorphic and satisfies $h'(z) = a(z) + b(z) \varphi_k(z)$. By Lemma 2.3 and isolated zeros of $b$, there exists $z_2 \in V_0$ near $z_1$ with $h \in \mathcal{L}(z_2)$ and $b(z_2) \ne 0$. The open subset $W = (V_0 \setminus b^{-1}(0)) \cup B(0, \delta) \subseteq V_0$ is connected (as $b^{-1}(0) \cap V_0$ is closed and discrete in $V_0$), contains both $0$ and $z_2$, and carries the holomorphic function $g_k$ equal to $(h' - a)/b$ on $V_0 \setminus b^{-1}(0)$ and to $\varphi_k$ on $B(0, \delta)$. At $z_2$, $[g_k]_{z_2} = (D[h]_{z_2} - [a]_{z_2}) / [b]_{z_2}$ lies in the compositum of the elementary towers for $h$, $a$, and $b$ at $z_2$, so $g_k \in \mathcal{L}(z_2)$ and $\varphi_k \in \mathcal{L}^{\mathrm{an}}$. Backward induction gives $\varphi_n \in \mathcal{L}^{\mathrm{an}}$ whenever $\varphi_m \in \mathcal{L}^{\mathrm{an}}$ ($n \le m$).
+\end{proof}
+
+\section{Arbitrary Non-Elementarity Thresholds $n \ge 1$ (Theorem 1.4)}
+
+The classical Gaussian non-elementarity criterion generalizes immediately to arbitrary integrals of the form $P(z) e^{Q(z)}$.
+
+\medskip
+\noindent\textbf{Lemma 4.1 (Polynomial Risch ODE and exponential-polynomial criterion).}\begingroup\itshape Let $P, Q \in \mathbb{C}[z]$ with $\deg Q \ge 1$, and let $z_0 \in \mathbb{C}$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item No $r \in \mathbb{C}(z)_{z_0}^\times$ and integer $m \ge 1$ satisfy $D r / r = m Q'$. Consequently $\Theta = [e^{Q}]_{z_0}$ is transcendental over $\mathbb{C}(z)_{z_0}$ with constant field $\mathbb{C}$.
+\item A rational function $u \in \mathbb{C}(z)_{z_0}$ satisfies $D u + Q' u = P$ if and only if $u = [R]_{z_0}$ for a polynomial $R \in \mathbb{C}[z]$ satisfying $R' + Q' R = P$.
+\item In particular, $z \mapsto \int_0^z P(s) e^{Q(s)}\, ds$ belongs to $\mathcal{L}^{\mathrm{an}}$ (or to $\mathcal{L}(z_0)$, or to $\mathcal{E}_1(0)$) if and only if there exists $R \in \mathbb{C}[z]$ with $P = R' + Q' R$. Whenever $P \ne 0$ and $\deg P < \deg Q - 1$, no such $R$ exists and $\int_0^z P(s) e^{Q(s)}\, ds \notin \mathcal{L}^{\mathrm{an}}$.
+
+\end{enumerate}
+\endgroup\medskip
+\begin{proof}[Proof]
+(1) Write $r = A / B$ with coprime $A, B \in \mathbb{C}[z]$, $B$ monic. Any root $p$ of $A$ or $B$ contributes a simple pole of residue $\mathrm{ord}_p(r) \ne 0$ to $D r / r$, whereas $m Q' \in \mathbb{C}[z]$ has no finite poles; thus $A, B$ are constants and $D r / r = 0 \ne m Q'$ (since $\deg Q \ge 1$). Lemma 2.4(1) gives transcendence of $\Theta$.
+
+(2) Write $u = A / B$ with coprime $A, B \in \mathbb{C}[z]$, $B$ monic. If $\deg B \ge 1$, pick a root $p$ of $B$ of multiplicity $\mu \ge 1$, so $B = (z - p)^\mu B_1$ with $B_1(p) \ne 0$ and $A(p) \ne 0$. Multiplying $D(A/B) + Q' (A/B) = P$ by $B^2$ gives $(A' B - A B') + Q' A B = P B^2$, so $(z - p)^\mu \mid A B'$, forcing $(z - p) \mid \mu A(p) B_1(p)$, impossible. Hence $B = 1$ and $u = [R]_{z_0}$ with $R' + Q' R = P$.
+
+(3) If $P = R' + Q' R$, then $z \mapsto R(z) e^{Q(z)} - R(0) e^{Q(0)} \in \mathcal{E}_1(0)$ has derivative $P e^Q$. Conversely, if $G(z) = \int_0^z P(s) e^{Q(s)}\, ds \in \mathcal{L}^{\mathrm{an}}$ via $(h, U, z_1)$, then $h' = P e^Q$ on $U$ by the identity principle, so $[P e^Q]_{z_1} = [P]_{z_1} \Theta$ has a primitive in an elementary tower over $\mathbb{C}(z)_{z_1}(\Theta)$; Lemma 2.4(2) (for $j = 1$) and part (2) produce $R \in \mathbb{C}[z]$ with $R' + Q' R = P$. Finally, if $R \ne 0$ and $\deg Q \ge 2$, then $\deg(Q' R) = \deg Q - 1 + \deg R > \deg R \ge \deg R'$, so $\deg(R' + Q' R) = \deg Q - 1 + \deg R \ge \deg Q - 1$, impossible when $P \ne 0$ and $\deg P < \deg Q - 1$ (and $R = 0$ gives $P = 0$).
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.4]
+(1) Fix $n \ge 1$, let $p_0 = 0$ and $p_{k+1}(t) = \int_0^t (1 + p_k(s))\, ds$, so $\deg p_k = k$ and $p_k \in \mathbb{C}[t] \subseteq \mathcal{E}_1(0)$. For $f_n(t, y) = 1 + y + e^{t^N} \prod_{j=0}^{n-2} (y - p_j(t))$ with $N = (n - 1)^2 + 2 \ge 2$, induction on $k < n$ gives $\varphi_k = p_k$: $\varphi_0 = 0 = p_0$, and for $k \le n - 2$ the product $\prod_{j=0}^{n-2} (p_k(t) - p_j(t))$ vanishes identically because $j = k$ is one of its factors, so $\varphi_{k+1}'(t) = 1 + p_k(t) = p_{k+1}'(t)$ with $\varphi_{k+1}(0) = 0 = p_{k+1}(0)$. At $k = n - 1$, we obtain
+\begin{equation*}
+\varphi_n'(t) = 1 + p_{n-1}(t) + P_n(t)\, e^{t^N}, \qquad P_n(t) = \prod_{j=0}^{n-2} \bigl(p_{n-1}(t) - p_j(t)\bigr). \tag{4.1}
+\end{equation*}
+For every $0 \le j \le n - 2$, $p_{n-1} - p_j$ has leading term $t^{n-1} / (n - 1)! \ne 0$, so $P_n \ne 0$ and
+\[
+\deg P_n = (n - 1)^2 < (n - 1)^2 + 1 = N - 1 = \deg(t^N) - 1.
+\]
+Since $\varphi_n(t) = p_n(t) + \int_0^t P_n(s) e^{s^N}\, ds$ and $p_n \in \mathbb{C}[t]$, Lemma 4.1(3) shows $\varphi_n \notin \mathcal{L}^{\mathrm{an}}$ (hence $\varphi_n \notin \mathcal{E}_1^{\mathrm{an}}$ and $\varphi_n \notin \mathcal{E}_1(0)$). Moreover, $f_n(t, y)$ is a polynomial in $y$ of degree $n - 1$ when $n \ge 2$ (with leading coefficient $e^{t^N} \ne 0$ and linear coefficient $1$, nonconstant in $y$) and equals $1 + y + e^{t^2}$ when $n = 1$ (degree $1$ in $y$, nonconstant in $y$), with all coefficients in $\mathcal{E}_1(0) \subseteq \mathcal{L}(0)$. Therefore Theorem 1.3 gives $\varphi_m \notin \mathcal{L}(0)$ and $\varphi_m \notin \mathcal{E}_1(0)$ for every $m \ge n$.
+
+(2) Let $H_0 = 1$ and $H_{k+1} = H_k' + (2 t - 1) H_k$. Then $(H_k(t) e^{t^2 - t})' = H_{k+1}(t) e^{t^2 - t}$, so $g_k(t) = H_k(t) e^{t^2}$ satisfies $g_{k+1}(t) = g_k'(t) - g_k(t)$. Explicitly, for $f_n(t, y) = H_{n-1}(t) e^{t^2} + y$, we have for every $0 \le k \le n - 1$:
+\begin{equation*}
+\varphi_k(t) = \sum_{j=1}^k H_{n - 1 - j}(t)\, e^{t^2} - \sum_{j=1}^k H_{n - 1 - j}(0) \sum_{r=0}^{k - j} \frac{t^r}{r!}. \tag{4.2}
+\end{equation*}
+Let us verify (4.2) directly: for $k = 0$ the empty sums vanish, matching $\varphi_0 = 0$; evaluating (4.2) at $t = 0$ gives $\sum_{j=1}^k H_{n-1-j}(0) - \sum_{j=1}^k H_{n-1-j}(0) \cdot 1 = 0$; and differentiating (4.2) for $0 \le k \le n - 2$ uses $(H_{n - 1 - j}(t) e^{t^2})' = (H_{n - 1 - j}'(t) + 2 t H_{n - 1 - j}(t)) e^{t^2} = (H_{n - j}(t) + H_{n - 1 - j}(t)) e^{t^2}$, whose telescoping sum over $1 \le j \le k + 1$ equals
+\[
+H_{n-1}(t) e^{t^2} + \sum_{j=1}^k H_{n - 1 - j}(t) e^{t^2} - \sum_{j=1}^k H_{n - 1 - j}(0) \sum_{r=0}^{k - j} \frac{t^r}{r!} = H_{n-1}(t) e^{t^2} + \varphi_k(t),
+\]
+since the $j = k + 1$ polynomial term $-H_{n - 2 - k}(0) \cdot 1$ has derivative $0$. Thus (4.2) holds for all $0 \le k \le n - 1$, proving $\varphi_k \in \mathcal{E}_1(0)$ for all $k < n$. Differentiating at $k = n - 1$ shifts the telescope by one more step:
+\[
+\varphi_n'(t) = H_0(t) e^{t^2} + \left(\sum_{j=1}^{n-1} H_{n - 1 - j}(t) e^{t^2} - \sum_{j=1}^{n-1} H_{n - 1 - j}(0) \sum_{r=0}^{n - 1 - j} \frac{t^r}{r!}\right)' - H_0(0) \cdot 0,
+\]
+that is, setting $\Psi(t) = \sum_{j=1}^{n-1} H_{n - 1 - j}(t) e^{t^2} - \sum_{j=1}^{n-1} H_{n - 1 - j}(0) \sum_{r=0}^{n - j} \frac{t^r}{r!} \in \mathcal{E}_1(0)$ (entire and in $\mathcal{E}_1(z)$ for all $z \in \mathbb{C}$), we have $\Psi(0) = 0$ and $\varphi_n'(t) - \Psi'(t) = H_0(t) e^{t^2} = e^{t^2}$, so $\varphi_n(t) = \Psi(t) + \int_0^t e^{s^2}\, ds$. Since $\deg(1) = 0 < 1 = \deg(t^2) - 1$, Lemma 4.1(3) gives $\int_0^t e^{s^2}\, ds \notin \mathcal{L}^{\mathrm{an}}$, hence $\varphi_n \notin \mathcal{L}^{\mathrm{an}}$. Since $a(t) = H_{n-1}(t) e^{t^2}$ and $b(t) = 1$ are entire with $b \equiv 1 \ne 0$, Theorem 1.3 gives $\varphi_m \notin \mathcal{L}^{\mathrm{an}}$ for all $m \ge n$.
+\end{proof}
+
+\section{Autonomous Affine Exponential and Trigonometric Equations (Theorem 1.5)}
+
+First note the general autonomous threshold $n = 2$.
+
+\medskip
+\noindent\textbf{Proposition 5.1 (Autonomous threshold $n = 2$).}\begingroup\itshape For any autonomous equation $y' = f(y)$, $y(0) = 0$, one has $\varphi_0 = 0 \in \mathcal{E}_1(0)$ and $\varphi_1(t) = f(0) t \in \mathcal{E}_1(0)$. For $f(y) = e^{y^2} \in \mathcal{E}_1(0)$, $\varphi_1(t) = t$ and $\varphi_2(t) = \int_0^t e^{s^2}\, ds \notin \mathcal{L}^{\mathrm{an}}$, so the exact first non-elementary Picard iterate occurs at $n = 2$.
+
+\endgroup\medskip
+\begin{proof}[Proof]
+Immediate from (1.2) and Lemma 4.1(3).
+\end{proof}
+
+Now consider (1.7): $f(y) = c_0 + c_+ e^{\alpha y} + c_- e^{-\alpha y}$ with $\alpha \ne 0$ and $v = c_0 + c_+ + c_-$. If $c_+ = c_- = 0$, then $\varphi_0 = 0$ and $\varphi_k(t) = c_0 t \in \mathcal{E}_1(0)$ for all $k \ge 1$. If $v = 0$, then $\varphi_k = 0 \in \mathcal{E}_1(0)$ for all $k \ge 0$. Assume henceforth that $v \ne 0$ and $(c_+, c_-) \ne (0, 0)$. Then $\varphi_1(t) = v t$ and
+\begin{equation*}
+\varphi_2(t) = c_0 t + \frac{c_+}{\alpha v}\bigl(e^{\alpha v t} - 1\bigr) - \frac{c_-}{\alpha v}\bigl(e^{-\alpha v t} - 1\bigr) \in \mathcal{E}_1(0). \tag{5.1}
+\end{equation*}
+Substituting (5.1) into $f(\varphi_2(t))$ produces a doubly exponential integrand: setting $\kappa = \exp((c_- - c_+)/v) \ne 0$, $b_+ = c_+ / v$, $b_- = -c_- / v$, and
+\begin{equation*}
+E_1(t) = e^{\alpha v t}, \qquad E_2(t) = \exp\bigl(b_+ E_1(t) + b_- E_1(t)^{-1}\bigr), \tag{5.2}
+\end{equation*}
+we have
+\begin{equation*}
+\varphi_3'(t) = c_0 + c_+ \kappa\, e^{\alpha c_0 t}\, E_2(t) + c_- \kappa^{-1}\, e^{-\alpha c_0 t}\, E_2(t)^{-1}. \tag{5.3}
+\end{equation*}
+
+The exact elementarity dichotomy for (5.3) rests on a general two-step differential tower lemma.
+
+\medskip
+\noindent\textbf{Lemma 5.2 (Laurent-exponential Risch ODE dichotomy).}\begingroup\itshape Let $(\Omega, D)$ be a characteristic-zero differential field, $K \subseteq \Omega$ a differential subfield containing $\ker D$, and $\Theta \in \Omega^\times$ transcendental over $K$ with $D \Theta = \mu \Theta$ ($\mu \in K$). Let $q \ge 1$ be an integer, let $\beta_+, \beta_- \in K$ with $\beta_+ \ne 0$, and let $a \in K^\times$ and $p \in \mathbb{Z}$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item No $w \in K(\Theta)^\times$ satisfies $D w / w = \beta_+ \Theta^q + \beta_- \Theta^{-q}$.
+\item Suppose $u \in K(\Theta)$ satisfies the first-order ODE
+\begin{equation*}
+D u + \bigl(\beta_+ \Theta^q + \beta_- \Theta^{-q}\bigr) u = a \Theta^p. \tag{5.4}
+\end{equation*}
+\end{enumerate}
+If $\beta_- \ne 0$, no solution $u \in K(\Theta)$ exists. If $\beta_- = 0$ and $q = 1$, a solution $u \in K(\Theta)$ exists only if either $p = m$ for some integer $m \ge 1$ (when $D \beta_+ = \mu \beta_+$, that is, in the shifted gauge $\beta_+ = \tilde{\beta} \in \ker D$: $p \in \mathbb{Z}_{\ge 1}$) or there exist an integer $s \ge 1$ and $w \in K^\times$ with $D w / w = s \mu$.
+
+More precisely, when $q = 1$, $D \beta_+ = D \beta_- = 0$, and no integer $s \ne 0$ admits $w \in K^\times$ with $D w / w = s \mu$ (except that $a \in K^\times$ satisfies $D a = \rho a$ with $\rho \in K$): if $u \in K(\Theta)$ solves $D u + (\beta_+ \mu \Theta + \beta_- \mu \Theta^{-1}) u = a$, then:
+\begin{itemize}[leftmargin=1.8em]
+\item if $\beta_- \ne 0$, contradiction;
+\item if $\beta_- = 0$, writing $u = \sum_{j = j_0}^{j_1} u_j \Theta^j$ ($u_j \in K$, $u_{j_1} \ne 0$), comparing coefficients of $\Theta^j$ forces $j_0 \ge 0$ and $D a / a = m \mu$ for some integer $m = j_1 + 1 \ge 1$ (provided no $w \in K^\times$ satisfies $D w / w = (D a / a) - r \mu$ with $r \notin \{m\}$ -- explicitly, when $D a / a = \gamma \mu$ with constant $\gamma \in \ker D$, one has $\gamma \in \mathbb{Z}_{\ge 1}$).
+
+\end{itemize}
+\endgroup\medskip
+\begin{proof}[Proof]
+(1) Assume $D w / w = \beta_+ \Theta^q + \beta_- \Theta^{-q}$ with $w \in K(\Theta)^\times$. As in Lemma 2.2(2), $w$ can have no irreducible factor $P \ne X$ (else $D w / w$ would have a pole at $P$), so $w = y \Theta^m$ with $y \in K^\times$ and $m \in \mathbb{Z}$, giving $D w / w = D y / y + m \mu \in K$, contradicting $\beta_+ \ne 0$ and $q \ge 1$.
+
+(2) Set $U = u \in K(\Theta)$ and write $U = A / B$ with coprime $A, B \in K[X]$, $B$ monic. Any monic irreducible factor $P \ne X$ of $B$ of multiplicity $\nu \ge 1$ fails to divide $D_T P$ (when no $s \ge 1$ has $D w / w = s \mu$), so $D_T U$ has $P$-adic valuation $-(\nu + 1)$ whereas $(\beta_+ X^q + \beta_- X^{-q}) U$ has valuation $-\nu$ and $a X^p$ has valuation $\ge 0$, contradiction. Hence $U = \sum_{j = j_0}^{j_1} u_j X^j$ is a nonzero Laurent polynomial ($u_{j_0} \ne 0$, $u_{j_1} \ne 0$, $j_0 \le j_1$; $U \ne 0$ since $a \ne 0$). The left-hand side of (5.4) is
+\begin{equation*}
+\sum_j (D u_j + j \mu u_j) X^j + \beta_+ \sum_j u_j X^{j + q} + \beta_- \sum_j u_j X^{j - q}. \tag{5.5}
+\end{equation*}
+Its strictly highest term is $\beta_+ u_{j_1} X^{j_1 + q} \ne 0$ (since $q \ge 1$ and $\beta_+ \ne 0$), which must match the unique right-hand term $a X^p$, forcing $j_1 + q = p$. If $\beta_- \ne 0$, the strictly lowest term of (5.5) is $\beta_- u_{j_0} X^{j_0 - q} \ne 0$, which must also match $a X^p$, forcing $j_0 - q = p = j_1 + q$, contradicting $j_0 \le j_1$ and $q \ge 1$. If $\beta_- = 0$ and $p = 0$ (absorbing $e^{\alpha c_0 t}$ into $K$), then $j_1 + q = 0$, so $j_0 \le j_1 = -q < 0$, and the strictly lowest term of (5.5) is $(D u_{j_0} + j_0 \mu u_{j_0}) X^{j_0}$ with $j_0 < 0 = p$; therefore $D u_{j_0} + j_0 \mu u_{j_0} = 0$, giving $D u_{j_0} / u_{j_0} = s \mu$ with the positive integer $s = -j_0 \ge q \ge 1$ and $u_{j_0} \in K^\times$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.5]
+Fix $z_0 \in \mathbb{C}$ and let $K_0 = \mathbb{C}(z)_{z_0}$.
+\emph{Case 1: non-resonant $(c_0, c_+, c_-)$.} Assume for contradiction that $\varphi_3 \in \mathcal{L}^{\mathrm{an}}$ via $(h, U, z_0)$; then $h' = \varphi_3'$ on $U$ by analytic continuation of the entire right-hand side (5.3). By replacing $\alpha$ with $-\alpha$ and swapping $(c_+, c_-)$ if $c_+ = 0$, we may assume without loss of generality that $c_+ \ne 0$. Let $\Theta_1 = [E_1]_{z_0}$ (so $D \Theta_1 = \alpha v \Theta_1$, transcendental over $K_0$ by Lemma 4.1(1)).
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Subcase 1a: $c_0 / v \notin \mathbb{Q}$.} Let $\Lambda = [e^{\alpha c_0 z}]_{z_0}$ and $K_1 = K_0(\Lambda)$. Because $\alpha c_0 \ne 0$, $\Lambda$ is transcendental over $K_0$; and no integer $s \ge 1$ admits $w \in K_1^\times$ with $D w / w = s \alpha v$ (by Lemma 2.4(3), that would yield $s \alpha v = m \alpha c_0 + D r / r$ with $m \in \mathbb{Z}$ and $r \in K_0^\times$, forcing $D r / r = \alpha(s v - m c_0) = 0$ and $c_0 / v = s / m \in \mathbb{Q}$). Hence $\Theta_1$ is transcendental over $K_1$ with $\mu = \alpha v$. Next $\Theta_2 = [E_2]_{z_0}$ satisfies $D \Theta_2 / \Theta_2 = \alpha v (b_+ \Theta_1 - b_- \Theta_1^{-1})$ with $\alpha v b_+ = \alpha c_+ \ne 0$; for every $n \ge 1$, Lemma 5.2(1) shows $n \alpha v (b_+ \Theta_1 - b_- \Theta_1^{-1})$ is not a logarithmic derivative in $K_1(\Theta_1)$, so $\Theta_2$ is transcendental over $K_1(\Theta_1)$ by Lemma 2.4(1). Applying Lemma 2.4(2) (for $j = 1$) to (5.3) in $K_1(\Theta_1)(\Theta_2)$ yields $u \in K_1(\Theta_1)$ solving $D u + (\alpha c_+ \Theta_1 + \alpha c_- \Theta_1^{-1}) u = c_+ \kappa \Lambda \in K_1^\times$ ($p = 0$, $q = 1$). Lemma 5.2(2) immediately rules out $c_- \ne 0$, and for $c_- = 0$ gives $s \ge 1$ and $w \in K_1^\times$ with $D w / w = s \alpha v$, which we just excluded.
+\item \emph{Subcase 1b: $c_0 / v = l / q \in \mathbb{Q}$ with $q \ge 1$, $l \in \mathbb{Z}$.} Choose the fractional root $\Theta = [e^{\alpha v z / q}]_{z_0}$, so $D \Theta = (\alpha v / q) \Theta$ (transcendental over $K_0$, with no $s \ge 1$ having $D w / w = s (\alpha v / q)$ in $K_0^\times$), $\Theta_1 = \Theta^q$, and $[e^{\alpha c_0 z}]_{z_0} = \Theta^l$. Again Lemma 5.2(1) makes $\Theta_2$ transcendental over $K_0(\Theta)$, and Lemma 2.4(2) produces $u \in K_0(\Theta)$ solving
+\[
+D u + \bigl(\alpha c_+ \Theta^q + \alpha c_- \Theta^{-q}\bigr) u = c_+ \kappa \Theta^l.
+\]
+\end{itemize}
+If $c_- \ne 0$, Lemma 5.2(2) gives an immediate contradiction. If $c_- = 0$, then $v = c_0 + c_+$ with $c_+ \ne 0$ ensures $c_0 / v \ne 1$; and non-resonance implies $c_0 / v \notin \mathbb{Z}_{\ge 2}$, so $l / q \notin \mathbb{Z}_{\ge 1}$. In the proof of Lemma 5.2(2), $U = \sum_{j = j_0}^{j_1} u_j \Theta^j$ ($u_j \in K_0$, $u_{j_0}, u_{j_1} \ne 0$) has highest term $\alpha c_+ u_{j_1} \Theta^{j_1 + q} = c_+ \kappa \Theta^l$, so $j_1 = l - q$. Notice that in (5.5) with $\beta_- = 0$, every step downward from $j_1$ shifts the exponent by $-q$: specifically, if $j_0 < 0$ then the lowest term is $(D u_{j_0} + j_0 (\alpha v / q) u_{j_0}) \Theta^{j_0} = 0$ (since $j_0 \le j_1 = l - q < l$), giving $D u_{j_0} / u_{j_0} = (-j_0)(\alpha v / q)$ with $-j_0 \ge 1$, contradicting Lemma 4.1(1); while if $j_0 \ge 0$, the lowest term still satisfies $D u_{j_0} + j_0 (\alpha v / q) u_{j_0} = 0$ (as $j_0 < l$), forcing $j_0 = 0$ and $D u_0 = 0$. Now track the congruence class modulo $q$: restrict to $j \equiv 0 \pmod q$ (starting at $j_0 = 0$); if $q \nmid l$, then $l \not\equiv 0 \pmod q$, so if $r_1$ is the largest index $j \equiv 0 \pmod q$ with $u_j \ne 0$, the coefficient of $\Theta^{r_1 + q}$ in (5.5) is $\alpha c_+ u_{r_1} \ne 0$ (as $r_1 + q \not\equiv l \pmod q$), impossible. Hence $q \mid l$, so $c_0 / v = m \in \mathbb{Z}$, and $0 = j_0 \le j_1 = (m - 1) q$ gives $m \ge 1$; since $m \ne 1$ (as $c_+ \ne 0$), we obtain $m \ge 2$, contradicting non-resonance.
+
+Thus $\varphi_3 \notin \mathcal{L}^{\mathrm{an}}$ in all non-resonant cases.
+
+\emph{Case 2: resonant $(c_0, c_+, c_-)$.} Again swapping $(\alpha, c_+, c_-) \leftrightarrow (-\alpha, c_-, c_+)$ if $c_+ = 0$, assume $c_- = 0$, $c_+ \ne 0$, and $c_0 = r v$ with an integer $r \ge 2$, so $c_+ = (1 - r) v$ and $b_+ = 1 - r = -(r - 1) \in \mathbb{Z}_{\le -1}$. Put $s = r - 1 \ge 1$. Then $\varphi_2(t) = v \bigl(r t - \frac{s}{\alpha v}(e^{\alpha v t} - 1)\bigr)$ and
+\[
+\varphi_3'(t) = r v - s v e^s\, e^{r \alpha v t}\, e^{-s e^{\alpha v t}}.
+\]
+Under the substitution $u = e^{\alpha v t}$ ($d u = \alpha v u\, dt$), the integral $\int u^{r - 1} e^{-s u}\, du = \int u^s e^{-s u}\, du$ integrates by parts in finite terms:
+\begin{equation*}
+\frac{d}{du}\left[-e^{-s u} \sum_{j=0}^s \frac{s!}{j!\, s^{s + 1 - j}}\, u^j\right] = u^s e^{-s u}. \tag{5.6}
+\end{equation*}
+Therefore
+\begin{equation*}
+\varphi_3(t) = r v t + \frac{e^s}{\alpha}\, P_3\bigl(e^{\alpha v t}\bigr)\, e^{-s e^{\alpha v t}} - \frac{e^s}{\alpha}\, P_3(1)\, e^{-s} \in \mathcal{E}_1(0), \qquad P_3(u) = \sum_{j=0}^s \frac{s!\, u^j}{j!\, s^{s - j}}, \tag{5.7}
+\end{equation*}
+where $P_3 \in \mathbb{Q}[u]$ has exact degree $s = r - 1 \ge 1$ and positive leading coefficient $s! / s^0 = s! > 0$ (in fact $P_3'(u) - s P_3(u) = -s u^s$). Thus $\varphi_0, \varphi_1, \varphi_2, \varphi_3 \in \mathcal{E}_1(0)$.
+
+Now compute $\varphi_4'(t) = r v - s v \exp(\alpha \varphi_3(t))$: setting $\kappa_3 = -s v \exp(-P_3(1)) \ne 0$, $E_1(t) = e^{\alpha v t}$, $E_2(t) = e^{-s E_1(t)}$, and $E_3(t) = \exp\bigl(e^s P_3(E_1(t)) E_2(t)\bigr)$, we have the triply exponential integrand
+\begin{equation*}
+\varphi_4'(t) = r v + \kappa_3\, E_1(t)^r\, E_3(t). \tag{5.8}
+\end{equation*}
+Assume for contradiction that $\varphi_4 \in \mathcal{L}^{\mathrm{an}}$ via $(h, U, z_0)$, and build the three-step exponential tower $K_0 = \mathbb{C}(z)_{z_0}$, $K_1 = K_0(\Theta_1)$, $K_2 = K_1(\Theta_2)$, $K_3 = K_2(\Theta_3)$ with $\Theta_i = [E_i]_{z_0}$. Here $\Theta_1$ is transcendental over $K_0$, and $\Theta_2$ is transcendental over $K_1$ by Lemma 5.2(1) (as $D \Theta_2 / \Theta_2 = -s \alpha v \Theta_1$). Furthermore,
+\[
+\frac{D \Theta_3}{\Theta_3} = \alpha v e^s\, R_3(\Theta_1)\, \Theta_2, \qquad R_3(u) = u\bigl(P_3'(u) - s P_3(u)\bigr) = -s u^{s + 1} \ne 0.
+\]
+Since $g_2 = \alpha v e^s R_3(\Theta_1) \in K_1^\times$, Lemma 5.2(1) applied to $K_1 \subseteq K_1(\Theta_2)$ (with $q = 1$, $\beta_+ = n g_2 \ne 0$, $\beta_- = 0$) shows no $w \in K_2^\times$ satisfies $D w / w = n (D \Theta_3 / \Theta_3)$ for any $n \ge 1$, so $\Theta_3$ is transcendental over $K_2$. By Lemma 2.4(2) (for $j = 1$) applied to (5.8) over $K_2(\Theta_3)$, there exists $u \in K_2$ solving
+\[
+D u + (g_2 \Theta_2) u = \kappa_3 \Theta_1^r \in K_1^\times.
+\]
+By Lemma 5.2(2) applied to $K_1 \subseteq K_1(\Theta_2)$ (with $q = 1$, $p = 0$, $\beta_+ = g_2 \ne 0$, $\beta_- = 0$, $\mu = -s \alpha v \Theta_1$), there exist an integer $m \ge 1$ and $w \in K_1^\times$ with $D w / w = m (-s \alpha v \Theta_1)$, which contradicts Lemma 5.2(1) over $K_0(\Theta_1)$ since $-m s \alpha v \ne 0$. Hence $\varphi_4 \notin \mathcal{L}^{\mathrm{an}}$.
+
+Combining Cases 1 and 2 gives (1) and (2). Finally, for (3), writing $\cos(\omega y) = (e^{i \omega y} + e^{-i \omega y})/2$ and $\sin(\omega y) = (e^{i \omega y} - e^{-i \omega y})/(2 i)$ expresses $c_0 + a \cos(\omega y) + b \sin(\omega y) = c_0 + c_+ e^{i \omega y} + c_- e^{-i \omega y}$ with $i \omega \ne 0$, $v = c_0 + a \ne 0$, and $c_+ c_- = (a^2 + b^2)/4 \ne 0$, so both $c_+$ and $c_-$ are nonzero, (1.8) fails, and (2) gives exact failure at $n = 3$.
+\end{proof}
+
+\section{Constant-Coefficient Linear Equations and $P(t) e^{Q(t)}$ (Theorem 1.6)}
+
+The linear classification in Theorem 1.6 connects Picard iteration directly to Chen's iterative elementary integrability \cite{Chen2022} (and Khavkine's integration-by-parts observation on MathOverflow Question 165048).
+
+\begin{proof}[Proof of Theorem 1.6]
+(1) For $y' = a(t) + \lambda y$, induction on $k \ge 0$ gives the exact linear expansion
+\begin{equation*}
+\varphi_k(t) = \sum_{j=1}^k \lambda^{j - 1}\, I^j(a)(t). \tag{6.1}
+\end{equation*}
+Indeed, (6.1) vanishes at $k = 0$ and at $t = 0$, and differentiating for $k + 1$ gives $I^1(a)'(t) + \sum_{j=2}^{k+1} \lambda^{j-1} I^{j-1}(a)(t) = a(t) + \lambda \varphi_k(t)$. When $\lambda = 0$, $\varphi_k = I^1(a)$ for all $k \ge 1$. When $\lambda \ne 0$, (6.1) gives $\varphi_k \in \mathcal{E}_1(0)$ whenever $I^1(a), \dots, I^k(a) \in \mathcal{E}_1(0)$, and conversely recovers
+\begin{equation*}
+I^m(a)(t) = \lambda^{-(m - 1)}\bigl(\varphi_m(t) - \varphi_{m - 1}(t)\bigr) \quad (m \ge 1), \tag{6.2}
+\end{equation*}
+so all $\varphi_k$ lie in $\mathcal{E}_1(0)$ (resp. $\mathcal{L}(0)$) if and only if all $I^m(a)$ lie in $\mathcal{E}_1(0)$ (resp. $\mathcal{L}(0)$).
+
+(2) Let $a(t) = P(t) e^{Q(t)}$. The case $\lambda = 0$ is immediate from $\varphi_k(t) = \int_0^t P(s) e^{Q(s)}\, ds$ and Lemma 4.1(3). Assume $\lambda \ne 0$. If $P = 0$, $\varphi_k = 0$. If $\deg Q \le 1$, write $Q(t) = \alpha t + \beta$; repeated integration by parts shows $I^1(R e^{\alpha t + \beta})$ has the form $R_1(t) e^{\alpha t + \beta} - R_1(0) e^\beta$ with $R_1 \in \mathbb{C}[t]$ (when $\alpha \ne 0$) or a polynomial (when $\alpha = 0$), so by induction every $I^m(a)$ has the form $R_m(t) e^{\alpha t + \beta} + S_m(t)$ with $R_m, S_m \in \mathbb{C}[t]$ and lies in $\mathcal{E}_1(0)$, whence $\varphi_k \in \mathcal{E}_1(0)$ for all $k$.
+
+Conversely, suppose $P \ne 0$ and $d = \deg Q \ge 2$. We first show that some $I^m(a) \notin \mathcal{L}(0)$, hence some $\varphi_n \notin \mathcal{L}(0)$ by (6.2). Define the differential operator $L_Q : \mathbb{C}[t] \to \mathbb{C}[t]$ by $L_Q(R) = R' + Q' R$, which satisfies $\deg L_Q(R) = \deg R + (d - 1)$ for every nonzero $R \in \mathbb{C}[t]$. Assume for contradiction that $I^m(a) \in \mathcal{L}(0)$ for all $m \ge 1$. Set $A_0 = P \ne 0$ and $B_0 = 0$; induction on $m \ge 0$ produces polynomials $A_m, B_m \in \mathbb{C}[t]$ with $A_m \ne 0$ such that $I^m(a)(t) = A_m(t) e^{Q(t)} + B_m(t)$ and $L_Q(A_{m + 1}) = A_m$: given $I^m(a) = A_m e^Q + B_m$, the integral $\int_0^t A_m(s) e^{Q(s)}\, ds = I^{m + 1}(a)(t) - \int_0^t B_m(s)\, ds$ lies in $\mathcal{L}(0)$, so Lemma 4.1(3) supplies $A_{m + 1} \in \mathbb{C}[t] \setminus \{0\}$ with $L_Q(A_{m + 1}) = A_m$ and $B_{m + 1}(t) = \int_0^t B_m(s)\, ds - A_{m + 1}(0) e^{Q(0)}$. Since $\deg A_{m + 1} = \deg A_m - (d - 1)$ with $d - 1 \ge 1$, induction gives $\deg P = \deg A_m + m (d - 1) \ge m$, a contradiction at $m = \deg P + 1$ (equivalently, Cauchy integration by parts puts every $\int_0^t s^k P(s) e^{Q(s)}\, ds = \sum_{j=0}^k (-1)^j \frac{k!}{(k - j)!} t^{k - j} I^{j + 1}(a)(t)$ into $\mathcal{L}(0)$).
+
+Now let $n \ge 1$ be the least integer with $I^n(a) \notin \mathcal{L}(0)$. By the same induction, for every $1 \le j < n$ there exist $A_j, B_j \in \mathbb{C}[t]$ such that $I^j(a)(t) = A_j(t) e^{Q(t)} + B_j(t)$. Indeed, for $j = 1$, Lemma 4.1(3) gives $P = L_Q(A_1)$, so $I^1(a)(t) = A_1(t) e^{Q(t)} - A_1(0) e^{Q(0)}$; and if $I^j(a) = A_j e^Q + B_j$ and $I^{j+1}(a) \in \mathcal{L}(0)$, then $\int_0^t A_j(s) e^{Q(s)}\, ds = I^{j+1}(a)(t) - \int_0^t B_j(s)\, ds \in \mathcal{L}(0)$, so Lemma 4.1(3) gives $A_j = L_Q(A_{j+1})$ and $I^{j+1}(a)(t) = A_{j+1}(t) e^{Q(t)} + \int_0^t B_j(s)\, ds - A_{j+1}(0) e^{Q(0)}$. Consequently:
+\begin{itemize}[leftmargin=1.8em]
+\item For all $k < n$, (6.1) shows $\varphi_k(t) \in \mathcal{E}_1(0)$ (in fact $\varphi_k$ is an entire function of the form $C_k(t) e^{Q(t)} + D_k(t)$ with $C_k, D_k \in \mathbb{C}[t]$).
+\item At $k = n$, $A_{n-1} \notin \mathrm{im}(L_Q)$ (with $A_0 = P$ when $n = 1$), since otherwise $I^n(a)$ would belong to $\mathcal{E}_1(0) \subseteq \mathcal{L}(0)$. By (6.1), $\varphi_n(t) = \varphi_{n-1}(t) + \lambda^{n-1} \int_0^t B_{n-1}(s)\, ds + \lambda^{n-1} \int_0^t A_{n-1}(s) e^{Q(s)}\, ds$; since the first two summands are entire and belong to $\mathcal{E}_1(z)$ for all $z \in \mathbb{C}$ while $\lambda^{n-1} \ne 0$, Lemma 4.1(3) implies $\varphi_n \notin \mathcal{L}^{\mathrm{an}}$.
+\item By Theorem 1.3 (as $P e^Q$ and $\lambda \ne 0$ are entire), $\varphi_m \notin \mathcal{L}^{\mathrm{an}}$ for every $m \ge n$.\qedhere
+\end{itemize}
+\end{proof}
+
+\section{Variable-Coefficient Rational Linear Equations (Theorem 1.7)}
+
+\subsection{Partial Fractions, Rational Logarithmic Towers, and Positive Cases}
+
+Over the algebraically closed field $\mathbb{C}$, every rational function $P(z)/Q(z)$ ($Q \ne 0$) decomposes uniquely into partial fractions
+\begin{equation*}
+\frac{P(z)}{Q(z)} = P_0(z) + \sum_{p \in S} \sum_{j=1}^{m_p} \frac{c_{p, j}}{(z - p)^j}, \tag{7.1}
+\end{equation*}
+where $S = \{p \in \mathbb{C} : Q(p) = 0\}$, $m_p = \mathrm{ord}_p(Q) \ge 1$, $P_0 \in \mathbb{C}[z]$, and $c_{p, 1} = P(p)/Q'(p)$ whenever $m_p = 1$ (with $c_{p, 1} \ne 0$ when $\gcd(P, Q) = 1$ and $m_p = 1$). When $Q(0) \ne 0$, every $p \in S$ is nonzero, the higher-order terms ($j \ge 2$) integrate rationally to $-\frac{c_{p, j}}{j - 1}((z - p)^{-(j-1)} - (-p)^{-(j-1)})$, and the simple-pole terms integrate to $c_{p, 1} \log(1 - z/p)$ on $|z| < \min_{p \in S} |p|$. Conversely, a sum $\sum_{p \in S} \alpha_p / (z - p)$ has a rational primitive in $\mathbb{C}(z)_{z_0}$ if and only if $\alpha_p = 0$ for all $p \in S$ (if $D(A/B) = \sum_{p \in S} \alpha_p / (z - p)$ with $\gcd(A, B) = 1$ and $\alpha_{p_0} \ne 0$, then $B(p_0) \ne 0$ leaves a pole on the right while $B(p_0) = 0$ of multiplicity $\mu \ge 1$ creates a pole of order $\mu + 1 \ge 2$ on the left). Inducting on $|S|$ via Lemma 2.4(4) immediately shows that the logarithms $\{\ell_p : p \in S\}$ (any local holomorphic primitives of $(z - p)^{-1}$ at $z_0 \notin S$) are algebraically independent over $\mathbb{C}(z)_{z_0}$, with
+\begin{equation*}
+\left(\exists y \in \mathbb{C}(z)_{z_0}\bigl(\{\ell_p : p \in S\}\bigr),\; D y = \sum_{p \in T} \frac{\alpha_p}{z - p}\right) \implies \alpha_p = 0 \;\text{ for all } p \in T \setminus S. \tag{7.2}
+\end{equation*}
+
+\begin{proof}[Proof of Theorem 1.7(1)-(2)]
+(1) Let $a(t) = A(t)/B(t)$ with $B(0) \ne 0$ and $b \in \mathbb{C}[t]$. By (7.1), $\varphi_1(t) = \int_0^t a(s)\, ds = r_0(t) + \sum_{p \in S} c_p \log(1 - t/p)$ with $r_0 \in \mathbb{C}(t)$ analytic at $0$ and $S = B^{-1}(0) \subseteq \mathbb{C} \setminus \{0\}$. For every $p \in \mathbb{C} \setminus \{0\}$ and every $k \ge 0$, integration by parts gives
+\[
+\int_0^t (s - p)^k \log(1 - s/p)\, ds = \frac{(t - p)^{k+1}}{k + 1} \log(1 - t/p) - \frac{(t - p)^{k+1} - (-p)^{k+1}}{(k + 1)^2},
+\]
+so expanding any $R \in \mathbb{C}[t]$ around $p$ shows $\int_0^t R(s) \log(1 - s/p)\, ds = R_1(t) \log(1 - t/p) + R_0(t)$ with $R_1, R_0 \in \mathbb{C}[t]$. Thus the vector space $\mathcal{V}_S = \{r(t) + \sum_{p \in S} R_p(t) \log(1 - t/p) : r \in \mathbb{C}(t) \text{ regular at } 0,\, R_p \in \mathbb{C}[t]\} \subseteq \mathcal{E}_1(0)$ is mapped into itself by $g \mapsto \int_0^t (a(s) + b(s) g(s))\, ds$: $a$ and $b r$ are rational and regular at $0$, so their integrals lie in $\mathcal{V}_{S'}$ (with $S'$ adjoining poles of $r$, in fact staying inside $S$ because the rational primitive only has poles in $S$), and each $b R_p \log(1 - s/p)$ integrates to $R_{p, 1} \log(1 - t/p) + R_{p, 0} \in \mathcal{V}_S$. Induction gives $\varphi_k \in \mathcal{V}_S \subseteq \mathcal{E}_1(0)$ for all $k \ge 0$.
+
+(2) For a single pole $p \in \mathbb{C} \setminus \{0\}$, consider the $\mathbb{C}$-linear span $\mathcal{W}_p = \mathrm{span}_{\mathbb{C}}\{(t - p)^n \log^j(1 - t/p) : n \in \mathbb{Z},\, j \in \mathbb{N}\} \subseteq \mathcal{E}_1(0)$ (since $t - p \ne 0$ at $t = 0$). Every generator integrates inside $\mathcal{W}_p$: for $n = -1$,
+\[
+\int_0^t (s - p)^{-1} \log^j(1 - s/p)\, ds = \frac{\log^{j+1}(1 - t/p)}{j + 1} \in \mathcal{W}_p,
+\]
+and for $n \ne -1$, induction on $j$ using
+\[
+\frac{d}{ds}\left[\frac{(s - p)^{n+1}}{n + 1} \log^j(1 - s/p)\right] = (s - p)^n \log^j(1 - s/p) + \frac{j}{n + 1} (s - p)^n \log^{j-1}(1 - s/p)
+\]
+puts $\int_0^t (s - p)^n \log^j(1 - s/p)\, ds \in \mathcal{W}_p$. Expanding polynomials in powers of $(t - p)$ shows that both $a(t) = A(t)/(t - p)^d$ and multiplication by $b(t) = B_1(t)/(t - p)^r$ keep every Picard iterate $\varphi_k$ inside $\mathcal{W}_p \subseteq \mathcal{E}_1(0)$ for all $k \ge 0$.
+\end{proof}
+
+\subsection{The Two-Pole Parity Dichotomy and Dilogarithm Barrier}
+
+Now consider (1.9): $y' = a(t) + \frac{2 t}{t^2 - 1} y$ with $a \in \mathbb{C}[t]$. When $a$ is odd, write $a(t) = t B_0(1 - t^2)$ with $B_0 \in \mathbb{C}[u]$ (since every odd monomial $t^{2 m + 1} = t (1 - (1 - t^2))^m$). Under the even substitution $u = 1 - t^2$, the singular multiplier collapses to a single-pole differential:
+\begin{equation*}
+\frac{2 t}{t^2 - 1}\, dt = -\frac{du}{u}, \qquad \log(1 - t^2) = \log(1 - t) + \log(1 + t) \quad (|t| < 1). \tag{7.3}
+\end{equation*}
+Define $\mathcal{U} = \mathrm{span}_{\mathbb{C}}\{(1 - t^2)^i \log^j(1 - t^2) : i, j \in \mathbb{N}\} \subseteq \mathcal{E}_1(0)$. For every $i, j \ge 0$, multiplying by $\frac{2 t}{t^2 - 1}$ and integrating gives: for $i = 0$,
+\[
+\int_0^t \frac{2 s}{s^2 - 1} \log^j(1 - s^2)\, ds = \frac{\log^{j+1}(1 - t^2)}{j + 1} \in \mathcal{U},
+\]
+and for $i \ge 1$, $\frac{2 s}{s^2 - 1} (1 - s^2)^i \log^j(1 - s^2) = -2 s (1 - s^2)^{i - 1} \log^j(1 - s^2)$, which integrates by parts on $j$ into $\mathcal{U}$ (as $\frac{d}{ds}(1 - s^2)^i = -2 i s (1 - s^2)^{i - 1}$); likewise $\int_0^t a(s)\, ds = \int_0^t s B_0(1 - s^2)\, ds \in \mathcal{U}$. By induction, $\varphi_k \in \mathcal{U} \subseteq \mathcal{E}_1(0)$ for every $k \ge 0$ (and the exact same algebraic derivative identities hold for any local holomorphic primitive $\ell$ of $\frac{2 z}{z^2 - 1}$ on $\mathbb{C} \setminus \{\pm 1\}$, giving global analytic continuation of odd-forcing iterates along any path in $\mathbb{C} \setminus \{\pm 1\}$).
+
+Now suppose $a \in \mathbb{C}[t]$ is \emph{not} odd, and split $a = a_{\mathrm{odd}} + a_{\mathrm{even}}$ into its odd and even parts, with $a_{\mathrm{even}}(t) = (a(t) + a(-t))/2 \ne 0$. By linearity of (1.9), $\varphi_k = \varphi_k^{\mathrm{odd}} + \varphi_k^{\mathrm{even}}$; since $\varphi_k^{\mathrm{odd}} \in \mathcal{U} \subseteq \mathcal{E}_1(0)$ extends along every path in $\mathbb{C} \setminus \{\pm 1\}$ as a polynomial in $(1 - z^2)$ and $\ell(z)$, $\varphi_k$ lies in $\mathcal{E}_1(0)$ (resp. $\mathcal{L}^{\mathrm{an}}$) if and only if $\varphi_k^{\mathrm{even}}$ does. We therefore reduce to nonzero even $a \in \mathbb{C}[t]$.
+
+Define the rational integration operator $T : \mathbb{C}[t] \to \mathbb{C}[t]$ by
+\begin{equation*}
+T(P)(t) = \int_0^t 2 s\, \bigl(P(s) \mathbin{\mathrm{div}} (s^2 - 1)\bigr)\, ds, \tag{7.4}
+\end{equation*}
+where $P \mathbin{\mathrm{div}} (s^2 - 1)$ is the monic polynomial quotient. Its action on odd polynomials vanishing at $1$ is remarkably clean.
+
+\medskip
+\noindent\textbf{Lemma 7.1 (Zero-adic escalation of $T$ and dilogarithm obstruction).}\begingroup\itshape
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Let $P \in \mathbb{C}[t]$ be a nonzero odd polynomial with $P(1) = 0$. Then $P(-1) = -P(1) = 0$, so $(t^2 - 1) \mid P$, and $T(P)$ is a nonzero odd polynomial satisfying
+\begin{equation*}
+(T P)'(t) = \frac{2 t}{t^2 - 1}\, P(t) \;\; (t \ne \pm 1), \qquad \deg T(P) = \deg P, \qquad \mathrm{ord}_0(T P) = \mathrm{ord}_0(P) + 2, \tag{7.5}
+\end{equation*}
+\end{enumerate}
+in the sense that $t^k \mid P \implies t^{k + 2} \mid T(P)$. Consequently, if $P_1(t) = \int_0^t a(s)\, ds$ for a nonzero even polynomial $a \in \mathbb{C}[t]$, it is impossible that $(T^m P_1)(1) = 0$ for every $m \ge 0$ (since induction would give $T^m P_1 \ne 0$, $\deg(T^m P_1) = \deg P_1$, and $2 m + 1 \le \deg(T^m P_1) = \deg P_1$ for all $m$).
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Dilogarithm non-elementarity.) For every $z_0 \in \mathbb{C} \setminus \{\pm 1\}$ and local holomorphic primitives $\ell_-$ of $(z - 1)^{-1}$ and $\ell_+$ of $(z + 1)^{-1}$ at $z_0$, the antisymmetric logarithmic integrand
+\[
+g_{\mathrm{dilog}} = \frac{\ell_-}{z + 1} - \frac{\ell_+}{z - 1} \in \mathbb{C}(z)_{z_0}(\ell_-, \ell_+)
+\]
+\end{enumerate}
+does not have Liouville form in $\mathbb{C}(z)_{z_0}(\ell_-, \ell_+)$, and hence admits no primitive in any elementary tower over $\mathbb{C}(z)_{z_0}(\ell_-, \ell_+)$.
+
+\endgroup\medskip
+\begin{proof}[Proof]
+(1) Write $P(t) = (t^2 - 1) R(t)$ with $R \in \mathbb{C}[t] \setminus \{0\}$ odd and $\deg R = \deg P - 2$. Then $2 t R(t)$ is nonzero even of degree $\deg P - 1$, so $T(P)(t) = \int_0^t 2 s R(s)\, ds$ is nonzero odd of degree $\deg P$. If $t^k \mid P$, coprimality of $t^2 - 1$ and $t^k$ gives $t^k \mid R$, hence $t^{k + 1} \mid 2 t R$ and $t^{k + 2} \mid T(P)$. Since $P_1(t) = \int_0^t a(s)\, ds$ is nonzero odd ($t \mid P_1$), induction gives $t^{2 m + 1} \mid T^m P_1$ while $(T^j P_1)(1) = 0$ for $j < m$, forcing $(T^d P_1)(1) \ne 0$ for some $0 \le d \le (\deg P_1 - 1)/2$.
+
+(2) Set $K_0 = \mathbb{C}(z)_{z_0}$ and $K_1 = K_0(\ell_+)$, so $\ell_+$ is transcendental over $K_0$ and $\ell_-$ is transcendental over $K_1$ by (7.2), both preserving constant field $\mathbb{C}$. Assume for contradiction that $g_{\mathrm{dilog}}$ has Liouville form in $K_1(\ell_-)$. Subtracting the exact derivative $D(\ell_+ \ell_-) = \frac{\ell_-}{z + 1} + \frac{\ell_+}{z - 1}$ shows that $-\frac{2 \ell_+}{z - 1} \in K_1$ has Liouville form in $K_1(\ell_-)$, hence in $K_1 = K_0(\ell_+)$ by Theorem 1.2. Applying Lemma 2.4(4) to $K_0 \subseteq K_0(\ell_+)$ with $a_1 = -2 (z - 1)^{-1}$ and $a_0 = 0$ yields $\gamma \in \mathbb{C}$ and $q_1 \in K_0$ with $D q_1 = -2 (z - 1)^{-1} - 2 \gamma (z + 1)^{-1}$, contradicting the nonzero simple-pole residue $-2 \ne 0$ at $z = 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.7(3)-(4)]
+(3) Let $a \in \mathbb{C}[t]$ be nonzero even, set $P_1(t) = \int_0^t a(s)\, ds$ (nonzero odd), and let $d \ge 0$ be the least integer with $c = (T^d P_1)(1) \ne 0$ (which exists by Lemma 7.1(1)). Set $n = d + 3 \ge 3$ and $Q_j = T^{j - 1} P_1$ for $1 \le j \le d + 1$. By (7.5), induction on $1 \le k \le d + 1$ gives the polynomial prefix
+\begin{equation*}
+\varphi_k(t) = \sum_{j=1}^k Q_j(t) \in \mathbb{C}[t] \subseteq \mathcal{E}_1(0) \qquad (1 \le k \le d + 1 = n - 2), \tag{7.6}
+\end{equation*}
+since $\varphi_{k+1}'(t) = a(t) + \sum_{j=1}^k \frac{2 t}{t^2 - 1} Q_j(t) = Q_1'(t) + \sum_{j=1}^k Q_{j+1}'(t)$ for $k \le d$. At step $k = d + 1$, writing $Q_{d+1}(t) - c t = (t^2 - 1) R_*(t)$ (as $Q_{d+1} - c t$ is odd and vanishes at $\pm 1$) gives
+\[
+\frac{2 t}{t^2 - 1}\, Q_{d+1}(t) = 2 t R_*(t) + \frac{2 c t^2}{t^2 - 1} = 2 t R_*(t) + 2 c + \frac{c}{t - 1} - \frac{c}{t + 1},
+\]
+so setting $S_*(t) = \int_0^t (2 s R_*(s) + 2 c)\, ds \in \mathbb{C}[t]$ yields the elementary $(n - 1)$-st iterate
+\begin{equation*}
+\varphi_{n - 1}(t) = \sum_{j=1}^{d + 1} Q_j(t) + S_*(t) + c\bigl(\log(1 - t) - \log(1 + t)\bigr) \in \mathcal{E}_1(0). \tag{7.7}
+\end{equation*}
+At step $k = n - 1 = d + 2$, plugging (7.7) into $\varphi_n' = a + \frac{2 t}{t^2 - 1} \varphi_{n - 1}$ and expanding $\frac{2 t}{t^2 - 1} = \frac{1}{t - 1} + \frac{1}{t + 1}$ gives
+\begin{equation*}
+\varphi_n'(t) = r_n(t) + c\left(\frac{\log(1 - t)}{t - 1} - \frac{\log(1 + t)}{t + 1}\right) + c\left(\frac{\log(1 - t)}{t + 1} - \frac{\log(1 + t)}{t - 1}\right), \tag{7.8}
+\end{equation*}
+where $r_n(t) = Q_1'(t) + \sum_{j=1}^d Q_{j+1}'(t) + \frac{2 t}{t^2 - 1}(Q_{d+1}(t) + S_*(t)) \in \mathbb{C}(t)$ has poles only in $\{\pm 1\}$. If $\varphi_n \in \mathcal{L}^{\mathrm{an}}$ via $(h, U, z_1)$, choose $z_2 \in U \setminus \{\pm 1\}$ with $h \in \mathcal{L}(z_2)$ by Lemma 2.3. Using local analytic continuation of $\log(1 - z)$ and $\log(1 + z)$ along the connected open set $U \setminus \{\pm 1\}$ (every point $w \in U \setminus \{\pm 1\}$ admits local primitives $\ell_\pm$ of $(z \pm 1)^{-1}$, so the open set of points $w \in U \setminus \{\pm 1\}$ where $h'(z) = r_n(z) + c(\frac{\ell_-}{z-1} - \frac{\ell_+}{z+1}) + c(\frac{\ell_-}{z+1} - \frac{\ell_+}{z-1})$ near $w$ for some local primitives $\ell_\pm$ is also relatively closed in $U \setminus \{\pm 1\}$ by the identity principle and contains $0$), at $z_2$ we have $[h']_{z_2} = D v_{\mathrm{elem}} + c g_{\mathrm{dilog}}$ in $\mathbb{C}(z)_{z_2}(\ell_-, \ell_+)$ (where $v_{\mathrm{elem}}$ integrates $r_n$ and $\frac{c}{2}(\ell_-^2 - \ell_+^2)$ inside $\mathbb{C}(z)_{z_2}(\ell_-, \ell_+)$). Since $c \ne 0$, Theorem 1.2 gives a Liouville form for $g_{\mathrm{dilog}}$ in $\mathbb{C}(z)_{z_2}(\ell_-, \ell_+)$, contradicting Lemma 7.1(2). Thus $\varphi_n \notin \mathcal{L}^{\mathrm{an}}$, and Theorem 1.3 gives $\varphi_m \notin \mathcal{L}^{\mathrm{an}}$ for all $m \ge n$ (including for non-odd $a = a_{\mathrm{odd}} + a_{\mathrm{even}}$, after subtracting the elementary odd contribution).
+
+(4) To realize every exact threshold $n = d + 3 \ge 3$ with an explicit $a_n \in \mathbb{Q}[t]$, define the explicit right-inverse $B : \mathbb{Q}[t] \to \mathbb{Q}[t]$ of $T$ by
+\begin{equation*}
+B(P)(t) = (t^2 - 1) \sum_{j=0}^{\deg P} \frac{2 j + 3}{2}\, [t^{2 j + 3}]P \cdot t^{2 j + 1}. \tag{7.9}
+\end{equation*}
+Whenever $P \in \mathbb{Q}[t]$ is odd and divisible by $t^3$ (meaning $[t^k]P = 0$ for all even $k$ and for $k = 1$), $B(P)$ is odd, satisfies $B(P)(1) = 0$, has $\mathrm{ord}_0(B(P)) \ge \mathrm{ord}_0(P) - 2$, and satisfies $T(B(P)) = P$: dividing by $t^2 - 1$, multiplying by $2 t$, and integrating term-by-term turns $\frac{2 j + 3}{2} [t^{2 j + 3}]P \cdot t^{2 j + 1}$ into $(2 j + 3) [t^{2 j + 3}]P \cdot t^{2 j + 2}$ and then into $[t^{2 j + 3}]P \cdot t^{2 j + 3}$, recovering $P$. Now start from $P_{\mathrm{top}}(t) = t^{2 d + 1}$ (odd, divisible by $t^{2 d + 1}$, with $P_{\mathrm{top}}(1) = 1 \ne 0$) and set
+\begin{equation*}
+P_{1, n}(t) = B^d\bigl(t^{2 d + 1}\bigr) \in \mathbb{Q}[t], \qquad a_n(t) = P_{1, n}'(t) \in \mathbb{Q}[t] \qquad (d = n - 3 \ge 0). \tag{7.10}
+\end{equation*}
+For every $0 \le j < d$, $T^j(P_{1, n}) = B^{d - j}(t^{2 d + 1})$ carries an explicit factor $(t^2 - 1)$ and hence vanishes at $t = 1$, whereas $T^d(P_{1, n})(t) = t^{2 d + 1}$ evaluates to $1 \ne 0$ at $t = 1$. Since $P_{1, n}$ is odd of degree $2 d + 1$ with $P_{1, n}(0) = 0$, $a_n$ is even of degree $2 d = 2(n - 3)$ with $\int_0^t a_n(s)\, ds = P_{1, n}(t)$, so the proof of (3) yields exact threshold $d + 3 = n$: $\varphi_k \in \mathcal{E}_1(0)$ for all $k < n$ and $\varphi_m \notin \mathcal{L}^{\mathrm{an}}$ for all $m \ge n$. Table 1 lists the first five rational witnesses (7.10).
+
+\begin{table}[ht]
+\centering
+\caption{First five exact rational witnesses $a_n \in \mathbb{Q}[t]$ from (7.10) for $y' = a_n(t) + \frac{2 t}{t^2 - 1} y$, achieving $\varphi_k \in \mathcal{E}_1(0)$ for all $k < n$ and $\varphi_m \notin \mathcal{L}^{\mathrm{an}}$ for all $m \ge n$. (Scaling $a_n$ by any nonzero rational preserves the exact threshold; for instance $3 t^2 - 1$ for $n = 4$ and $5 t^4 - \frac{24}{5} t^2 + \frac{3}{5}$ for $n = 5$.)}\label{tab:witnesses}
+\footnotesize
+\begin{tabular}{@{}ccll@{}}
+\toprule
+$n$ & $d$ & Explicit witness $a_n(t) = (B^d(t^{2 d + 1}))' \in \mathbb{Q}[t]$ & $(T^d P_{1, n})(t)$ \\
+\midrule
+$3$ & $0$ & $1$ & $t$ \\
+$4$ & $1$ & $\frac{9}{2} t^2 - \frac{3}{2}$ & $t^3$ \\
+$5$ & $2$ & $\frac{125}{4} t^4 - 30 t^2 + \frac{15}{4}$ & $t^5$ \\
+$6$ & $3$ & $\frac{2401}{8} t^6 - \frac{3815}{8} t^4 + \frac{1575}{8} t^2 - \frac{105}{8}$ & $t^7$ \\
+$7$ & $4$ & $\frac{59049}{16} t^8 - 8190 t^6 + \frac{46935}{8} t^4 - \frac{2835}{2} t^2 + \frac{945}{16}$ & $t^9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{proof}
+
+\section{Autonomous Rational Equations: Logarithmic Barrier and $n = 5$ (Theorem 1.8)}
+
+\subsection{Proof of the Logarithmic Barrier}
+
+Let $P, Q \in \mathbb{C}[y]$ be coprime with $Q(0) \ne 0$, and set $f(y) = P(y)/Q(y)$. If $[\varphi_k]_0 \in \mathbb{C}(t)_0$ for every $k \ge 0$, then every $\varphi_k$ agrees near $0$ with a rational function regular at $0$ and therefore belongs to $\mathcal{E}_1(0)$. Conversely, suppose some $[\varphi_k]_0 \notin \mathbb{C}(t)_0$, and let $k_0$ be the least such index. Since $\varphi_0 = 0$ and $\varphi_1(t) = f(0) t$ are polynomials, $k_0 \ge 2$, and $[\varphi_{k_0 - 1}]_0 \in \mathbb{C}(t)_0$. Note that $\deg Q \ge 1$ (if $\deg Q = 0$, $f$ is a polynomial and every $\varphi_k$ is a polynomial) and $\varphi_{k_0 - 1}$ is nonconstant (if $\varphi_{k_0 - 1} = 0$, $\varphi_{k_0}(t) = f(0) t$ is rational). Write $\varphi_{k_0 - 1}(t) = A_0(t)/B_0(t)$ near $0$ with coprime $A_0, B_0 \in \mathbb{C}[t]$, $A_0(0) = 0$, $B_0(0) \ne 0$, and $\max(\deg A_0, \deg B_0) \ge 1$. Then $\varphi_{k_0}'(t) = f(A_0(t)/B_0(t))$ is a rational function regular at $0$, so by partial fractions (7.1),
+\begin{equation*}
+\varphi_{k_0}(t) = r_0(t) + \sum_{p \in S} c_p \log(1 - t/p) \in \mathcal{E}_1(0), \qquad r_0(t) = \frac{A_r(t)}{B_r(t)} \in \mathbb{C}(t), \tag{8.1}
+\end{equation*}
+where $B_r(0) \ne 0$, $S \subseteq \mathbb{C} \setminus \{0\}$ is finite, $c_p \ne 0$ for every $p \in S$, and $S \ne \emptyset$ (since $[\varphi_{k_0}]_0 \notin \mathbb{C}(t)_0$). Thus $\varphi_k \in \mathcal{E}_1(0)$ for all $k \le k_0$.
+
+To prove $\varphi_{k_0 + 1} \notin \mathcal{L}^{\mathrm{an}}$, fix a pole $p_0 \in S$ (so $c_{p_0} \ne 0$) and factor out the single logarithm $\theta = \ell_{p_0}$ over the base differential field $K = \mathbb{C}(z)_{z_2}(\{\ell_p : p \in S \setminus \{p_0\}\})$ at a basepoint $z_2 \notin S \cup \{0\}$: rewrite (8.1) analytically continued to $z_2$ as $\Phi_{k_0} = c_{p_0} \theta + \beta$ with $\beta = r_0 + \sum_{p \in S \setminus \{p_0\}} c_p \ell_p \in K$, where $\theta$ is transcendental over $K$ with $D \theta = (z - p_0)^{-1}$ by (7.2). Note that $f$ is nonconstant because $\deg Q \ge 1$ and $\gcd(P, Q) = 1$, and substituting $\Phi_{k_0} = c_{p_0} \theta + \beta$ into (7.1) for $f(y) = P(y)/Q(y)$ expresses $[\varphi_{k_0 + 1}']_{z_2}$ in $K(\theta)$ as
+\begin{equation*}
+f(c_{p_0} \theta + \beta) = P_0(c_{p_0} \theta + \beta) + \sum_{q : Q(q) = 0} \sum_{j=1}^{m_q} \frac{\tilde{c}_{q, j}}{c_{p_0}^j\, \bigl(\theta + (\beta - q)/c_{p_0}\bigr)^j}, \tag{8.2}
+\end{equation*}
+with $\tilde{c}_{q, m_q} \ne 0$ for every root $q$ of $Q$ (since $\gcd(P, Q) = 1$). Assume for contradiction that $\varphi_{k_0 + 1} \in \mathcal{L}^{\mathrm{an}}$, so after choosing $z_2$ outside a finite set via Lemma 2.3 and continuing (8.1) to $z_2$, (8.2) has Liouville form in $K(\theta)$ by Theorem 1.2. Notice that all linear shifts $b_q = (\beta - q)/c_{p_0} \in K$ are pairwise distinct (as $(q - q')/c_{p_0} \ne 0$ for $q \ne q'$), and share the exact same nonzero derivative
+\begin{equation*}
+h = D\bigl(\theta + b_q\bigr) = \frac{1}{c_{p_0}}\, D(\Phi_{k_0}) = \frac{1}{c_{p_0}}\, f\left(\frac{A_0(z)}{B_0(z)}\right) \in \mathbb{C}(z)_{z_2}^\times \subseteq K^\times \tag{8.3}
+\end{equation*}
+($f(A_0/B_0)$ is nonconstant since $f$ is nonconstant and $A_0/B_0$ is nonconstant, hence nonzero in $\mathbb{C}(z)_{z_2}$). Therefore Lemma 2.4(4) applies at any root $q$ of $Q$ (putting all other roots into $g_0$, which has no pole at $X + C(b_q)$), yielding the differential relations (2.2) for $a_j = \tilde{c}_{q, j} / c_{p_0}^j \in \mathbb{C}$ ($a_M \ne 0$, $M = m_q \ge 1$) with $u_1, \dots, u_{M-1} \in K$. In fact, because $h \in \mathbb{C}(z)_{z_2}^\times$, projecting recursively down the logarithmic tower $K = \mathbb{C}(z)_{z_2}(\{\ell_p : p \in S \setminus \{p_0\}\})$ drops every $u_j$ into $\mathbb{C}(z)_{z_2}$: specifically, in (2.2),
+\begin{itemize}[leftmargin=1.8em]
+\item If $Q$ has a simple root $q$ ($M = 1$), (2.2) gives directly $a_1 = c h$ with $c \in \mathbb{C}$ and $a_1 \in \mathbb{C}^\times$, so $c \ne 0$ and $h = a_1 / c \in \mathbb{C}$ is constant; yet $h = c_{p_0}^{-1} f(A_0/B_0)$ has a simple pole of residue $1 \ne 0$ at $p_0 \in S$, contradicting the non-existence of a rational primitive of $h$.
+\item Otherwise every root $q$ of $Q$ has multiplicity $M = m_q \ge 2$. Fix any root $q$ of $Q$. Solving (2.2) downward from $j = M$ to $j = 2$ places every $u_j$ in the base rational field $\mathbb{C}(z)_{z_2}$, since $u_{M - 1} = -\frac{a_M}{(M - 1) h} \in \mathbb{C}(z)_{z_2}$ and inductively $u_{j - 1} = \frac{D u_j - a_j}{(j - 1) h} \in \mathbb{C}(z)_{z_2}$. The two lemmas below rule out any such rational solution.
+
+\end{itemize}
+
+\medskip
+\noindent\textbf{Lemma 8.1 (Universal higher-pole obstruction for (2.2)).}\begingroup\itshape Let $M \ge 2$, $a_1, \dots, a_M, c \in \mathbb{C}$ with $a_M \ne 0$, and let $h \in \mathbb{C}(z) \setminus \{0\}$ and $u_1, \dots, u_{M - 1} \in \mathbb{C}(z)$ satisfy
+\begin{equation*}
+-(M - 1) h u_{M - 1} = a_M, \qquad D u_j - (j - 1) h u_{j - 1} = a_j \;\; (2 \le j \le M - 1), \qquad D u_1 + c h = a_1. \tag{8.4}
+\end{equation*}
+Then $h$ has neither a finite pole of order $\nu \ge 2$ nor a pole at $\infty$ of order $\nu = \deg A_h - \deg B_h \ge 1$ (writing $h = A_h / B_h$).
+
+\endgroup\medskip
+\begin{proof}[Proof]
+Set $w = h^{-1} \in \mathbb{C}(z)^\times$, so (8.4) reads $u_{M - 1} = -\frac{a_M}{M - 1} w$, $u_{j - 1} = \frac{1}{j - 1} w (D u_j - a_j)$ for $2 \le j \le M - 1$, and $w (a_1 - D u_1) = c$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{Suppose $h$ has a finite pole $p_* \in \mathbb{C}$ of order $\nu \ge 2$.} Then $w$ is regular at $p_*$ with exact vanishing order $\mathrm{ord}_{p_*}(w) = \nu \ge 2$. We prove by downward induction on $j = M - 1, \dots, 1$ that $u_j$ is nonzero, regular at $p_*$, and has $\mathrm{ord}_{p_*}(u_j) \ge \nu \ge 2$. For $j = M - 1$, $u_{M - 1} = -\frac{a_M}{M - 1} w$ has exact order $\nu$ since $a_M \ne 0$. Given the claim for $j \ge 2$, $D u_j$ is regular at $p_*$ with $\mathrm{ord}_{p_*}(D u_j) = \mathrm{ord}_{p_*}(u_j) - 1 \ge \nu - 1 \ge 1$; hence $D u_j - a_j$ is regular at $p_*$ and nonzero (if $a_j \ne 0$, its value at $p_*$ is $-a_j \ne 0$; if $a_j = 0$, $D u_j \ne 0$ because a nonzero rational function vanishing at $p_*$ is nonconstant). Multiplying by $\frac{1}{j - 1} w$ gives $u_{j - 1} \ne 0$, regular at $p_*$, with $\mathrm{ord}_{p_*}(u_{j - 1}) = \nu + \mathrm{ord}_{p_*}(D u_j - a_j) \ge \nu$. At $j = 1$, the exact same argument shows $a_1 - D u_1$ is regular at $p_*$ and nonzero, so $c = w (a_1 - D u_1)$ is nonzero and vanishes to order $\ge \nu \ge 2$ at $p_*$, contradicting $c \in \mathbb{C}$.
+\item \emph{Suppose $h = A_h / B_h$ has $\nu = \deg A_h - \deg B_h \ge 1$ (a pole at $\infty$, so $\mathrm{ord}_\infty(w) = \nu \ge 1$; in our application $\nu \ge 2$).} For any rational function $r = A / B \ne 0$, define $\delta(r) = \deg B - \deg A = \mathrm{ord}_\infty(r)$, so $\delta(w) = \nu \ge 1$ and whenever $\delta(r) \ge 1$ one has $D r \ne 0$ with $\delta(D r) = \delta(r) + 1 \ge 2$ (writing $r = \alpha z^{-k} + \dots$ with $k = \delta(r) \ge 1$, $D r = -k \alpha z^{-(k + 1)} + \dots$). Downward induction on $j = M - 1, \dots, 1$ shows $u_j \ne 0$ and $\delta(u_j) \ge \nu \ge 1$: true for $j = M - 1$ ($\delta(u_{M - 1}) = \nu$), and for $j \ge 2$ one has $\delta(D u_j) \ge \nu + 1 \ge 2$, so $D u_j - a_j \ne 0$ with $\delta(D u_j - a_j) \ge 0$ (equal to $0$ if $a_j \ne 0$ and $\delta(D u_j) \ge 2$ if $a_j = 0$), giving $u_{j - 1} \ne 0$ and $\delta(u_{j - 1}) = \delta(w) + \delta(D u_j - a_j) \ge \nu$. At $j = 1$, $a_1 - D u_1 \ne 0$ with $\delta(a_1 - D u_1) \ge 0$, so $c = w (a_1 - D u_1) \ne 0$ has $\delta(c) \ge \nu \ge 1$, contradicting $\delta(c) = 0$ for $c \in \mathbb{C}^\times$.\qedhere
+\end{enumerate}
+\end{proof}
+
+\medskip
+\noindent\textbf{Lemma 8.2 (Composition pole dichotomy).}\begingroup\itshape Let $P, Q \in \mathbb{C}[y]$ be coprime with $Q(q) = 0$ of multiplicity $M \ge 2$, and let $A_0, B_0 \in \mathbb{C}[z]$ be coprime with $B_0 \ne 0$ and $A_0 / B_0$ nonconstant. Then $h(z) = c_{p_0}^{-1} f(A_0(z)/B_0(z))$ ($c_{p_0} \ne 0$) either has a finite pole $p_* \in \mathbb{C}$ of order $\ge M \ge 2$, or has a pole at $\infty$ of order $M \deg B_0 \ge 2$ (so $\delta(h^{-1}) \ge 2$).
+
+\endgroup\medskip
+\begin{proof}[Proof]
+Set $H(z) = A_0(z) - q B_0(z) \in \mathbb{C}[z]$, and note $H \ne 0$ because $A_0 / B_0$ is nonconstant. Write $Q(y) = (y - q)^M Q_1(y)$ with $Q_1(q) \ne 0$, and note $P(q) \ne 0$. Let $K = \max(\deg P, \deg Q)$ and homogenize: $f(A_0/B_0) = B_0^{K - \deg P} \widetilde{P}(A_0, B_0) / \bigl(B_0^{K - \deg Q} H^M \widetilde{Q}_1(A_0, B_0)\bigr)$, where $\widetilde{R}(A_0, B_0) = \sum_{i=0}^{\deg R} r_i A_0^i B_0^{\deg R - i}$.
+\begin{itemize}[leftmargin=1.8em]
+\item If $\deg H \ge 1$, pick a root $p_* \in \mathbb{C}$ of $H$ of multiplicity $\kappa \ge 1$. Since $\gcd(A_0, B_0) = 1$, $B_0(p_*) \ne 0$ and $A_0(p_*) = q B_0(p_*)$, so $\widetilde{P}(A_0, B_0)(p_*) = B_0(p_*)^{\deg P} P(q) \ne 0$ and $\widetilde{Q}_1(A_0, B_0)(p_*) = B_0(p_*)^{\deg Q_1} Q_1(q) \ne 0$. Hence $h$ has a finite pole at $p_*$ of exact order $M \kappa \ge M \ge 2$.
+\item If $\deg H = 0$, then $A_0 = q B_0 + \alpha$ for a nonzero constant $\alpha \in \mathbb{C}^\times$ (a Mobius exceptional value at $q$). Since $A_0 / B_0$ is nonconstant, $d_0 = \deg B_0 \ge 1$. For any $R \in \mathbb{C}[y]$ with $R(q) \ne 0$, substituting $A_0 = q B_0 + \alpha$ gives $\widetilde{R}(A_0, B_0) = R(q) B_0^{\deg R} + (\text{degree} < d_0 \deg R)$, which has exact degree $d_0 \deg R$. Thus the numerator of $f(A_0/B_0)$ has degree $d_0 (K - \deg P) + d_0 \deg P = d_0 K$, whereas the denominator (since $\deg H = 0$ and $\deg Q_1 = \deg Q - M$) has degree $d_0 (K - \deg Q) + d_0 (\deg Q - M) = d_0 K - M d_0$, giving a pole at $\infty$ of exact order $M d_0 \ge M \ge 2$.\qedhere
+\end{itemize}
+\end{proof}
+
+Combining (8.2), the simple-pole case ($M = 1$), and Lemmas 8.1 and 8.2 yields a contradiction in every case, proving $\varphi_{k_0 + 1} \notin \mathcal{L}^{\mathrm{an}}$. Since $f(y) = P(y)/Q(y)$ is nonconstant rational in $y$ with $Q(0) \ne 0$, Theorem 1.3 immediately gives $\varphi_m \notin \mathcal{L}(0)$ and $\varphi_m \notin \mathcal{E}_1(0)$ for every $m \ge k_0 + 1$. This completes the proof of Theorem 1.8(1).
+
+\subsection{Exact Thresholds $n = 3$, $n = 4$, and $n = 5$}
+
+\medskip
+\noindent\textbf{Lemma 8.3 (Unified cyclotomic pole residue formula).}\begingroup\itshape Let $r \ge 1$ and $m \ge 2$ be integers, let $q_0 \in \{m - 1, m\}$, and define
+\begin{equation*}
+g_{r, m, q_0}(w) = \frac{(1 + w)^{q_0 r}}{\bigl((1 + w)^r - 1\bigr)^m}. \tag{8.5}
+\end{equation*}
+Let $\omega_k = e^{2 \pi i k / r}$ and $\zeta_k = \omega_k - 1$ ($0 \le k < r$) be the $r$ distinct simple roots of $(1 + w)^r - 1$. Then $g_{r, m, q_0}$ decomposes in partial fractions as
+\begin{equation*}
+g_{r, m, q_0}(w) = P_0(w) + \sum_{k=0}^{r - 1} \sum_{j=2}^m \frac{d_{k, j}}{(w - \zeta_k)^j} + \sum_{k=0}^{r - 1} \frac{c_{r, m, q_0}\, \omega_k}{w - \zeta_k}, \tag{8.6}
+\end{equation*}
+where $P_0 \in \mathbb{C}[w]$ (zero when $q_0 = m - 1$ and constant $1$ when $q_0 = m$) and the common normalized residue factor is strictly positive:
+\begin{equation*}
+c_{r, m, q_0} = \frac{1}{r (m - 1)!} \prod_{i=0}^{m - 2} \left(q_0 - 1 + \frac{1}{r} - i\right) > 0. \tag{8.7}
+\end{equation*}
+In particular, $(r, q_0) = (m - 1, m)$ yields $c_{m - 1, m, m} > 0$ (used in Theorem 1.8(3)), and $(r, q_0) = (m, m - 1)$ yields $c_m = c_{m, m, m - 1} = \frac{1}{m (m - 1)!} \prod_{i=0}^{m - 2} (m - 2 + \frac{1}{m} - i) > 0$ (used in Theorem 1.9).
+
+\endgroup\medskip
+\begin{proof}[Proof]
+For $\beta \in \mathbb{R}$ and $n \in \mathbb{N}$, the generalized binomial coefficient $\binom{\beta}{n} = \frac{1}{n!} \prod_{i=0}^{n - 1} (\beta - i)$ satisfies Vandermonde's convolution $\sum_{a + b = n} \binom{\alpha}{a} \binom{\beta}{b} = \binom{\alpha + \beta}{n}$ (a polynomial identity in $(\alpha, \beta)$ valid for all $\alpha, \beta \in \mathbb{N}$). Setting $\beta = q_0 - 1 + \frac{1}{r}$ and $T_\gamma(u) = \sum_{n=0}^{m - 1} \binom{\gamma}{n} u^n \in \mathbb{R}[u]$, iterated Vandermonde convolution gives $T_{1/r}(u)^r \equiv 1 + u \pmod{u^m}$ and $T_\beta((1 + w)^r - 1) \equiv (1 + w)^{(q_0 - 1) r + 1} \pmod{w^m}$. Multiplying by $(1 + w)^{r - 1}$ and dividing by $((1 + w)^r - 1)^m$ yields
+\begin{equation*}
+g_{r, m, q_0}(w) = \sum_{n=0}^{m - 2} \binom{\beta}{n} \frac{(1 + w)^{r - 1}}{\bigl((1 + w)^r - 1\bigr)^{m - n}} + \binom{\beta}{m - 1} \frac{(1 + w)^{r - 1}}{(1 + w)^r - 1} + R_0(w), \tag{8.8}
+\end{equation*}
+with $R_0$ regular at $w = 0$. The terms for $0 \le n \le m - 2$ are exact rational derivatives $-\frac{1}{r(m - 1 - n)} \binom{\beta}{n} \frac{d}{dw}\bigl(((1 + w)^r - 1)^{-(m - 1 - n)}\bigr)$ with zero residue at $0$, whereas $\frac{(1 + w)^{r - 1}}{(1 + w)^r - 1}$ has simple-pole residue $1/r$ at $0$. Hence $\mathrm{Res}_{w = 0}\, g_{r, m, q_0} = \frac{1}{r} \binom{\beta}{m - 1} = c_{r, m, q_0} > 0$, as $q_0 - 1 + \frac{1}{r} - i \ge \frac{1}{r} > 0$ for all $0 \le i \le m - 2$. Rotational symmetry $g_{r, m, q_0}(\omega_k(1 + w) - 1) = \omega_k^{q_0 r} g_{r, m, q_0}(w) = g_{r, m, q_0}(w)$ with $d(\omega_k(1 + w) - 1) = \omega_k\, dw$ yields $\mathrm{Res}_{w = \zeta_k}\, g_{r, m, q_0} = c_{r, m, q_0} \omega_k$ for all $0 \le k < r$, giving (8.6) by (7.1).
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.8(2)-(4)]
+(2) Let $P, Q$ be coprime with $Q(0) \ne 0$, $v = P(0)/Q(0) \ne 0$, and $q$ a simple root of $Q$. Then $\varphi_1(t) = v t$, so $\varphi_2'(t) = P(v t)/Q(v t)$ has a simple pole at $p_0 = q / v \ne 0$ with nonzero residue $P(q)/(v Q'(q)) \ne 0$. Hence $[\varphi_2]_0 \notin \mathbb{C}(t)_0$, and Theorem 1.8(1) yields $k_0 = 2$: $\varphi_0, \varphi_1, \varphi_2 \in \mathcal{E}_1(0)$, $\varphi_3 \notin \mathcal{L}^{\mathrm{an}}$, and $\varphi_m \notin \mathcal{L}(0)$ for all $m \ge 3$.
+
+(3) Let $f(y) = c / (y - q)^m$ with $c, q \ne 0$ and $m \ge 2$, and set $v = c / (-q)^m \ne 0$. Then $\varphi_1(t) = v t$ and $\varphi_2(t) = \frac{q}{m - 1}\bigl((1 - v t/q)^{-(m - 1)} - 1\bigr) \in \mathbb{C}(t)$ is rational ($[\varphi_2]_0 \in \mathbb{C}(t)_0$). Since $\varphi_2(t) - q = \frac{q}{m - 1} \frac{1 - m (1 - v t/q)^{m - 1}}{(1 - v t/q)^{m - 1}}$, letting $\alpha \in \mathbb{C}^\times$ satisfy $\alpha^{m - 1} = m$, we have
+\[
+\varphi_3'(t) = \frac{c}{(\varphi_2(t) - q)^m} = c \left(\frac{-(m - 1)}{q m}\right)^m \frac{\bigl(\alpha (1 - v t/q)\bigr)^{m(m - 1)}}{\bigl((\alpha (1 - v t/q))^{m - 1} - 1\bigr)^m}.
+\]
+Under the invertible affine change of variables $1 + w = \alpha (1 - v t/q)$, Lemma 8.3 (with $r = m - 1$ and $q_0 = m$) shows that $\varphi_3'(t)$ has a nonzero simple-pole residue at $t_0 = \frac{q}{v}(1 - \alpha^{-1}) \ne 0$ (as $\alpha^{m - 1} = m \ge 2$, so $\alpha \ne 1$). Therefore $[\varphi_3]_0 \notin \mathbb{C}(t)_0$, and Theorem 1.8(1) yields $k_0 = 3$: $\varphi_k \in \mathcal{E}_1(0)$ for $k < 4$, $\varphi_4 \notin \mathcal{L}^{\mathrm{an}}$, and $\varphi_k \notin \mathcal{L}(0)$ for all $k \ge 4$.
+
+(4) To achieve exact threshold $n = 5$ with a single-pole rational function over $\mathbb{Q}$, both $\varphi_2$ and $\varphi_3$ must be rational while $\varphi_4$ acquires a nontrivial logarithm. Within the three-term residue-free single-pole ansatz $f(y) = c_0 + c_2 (1 - y)^{-2} + c_3 (1 - y)^{-3}$ ($c_0 + c_2 + c_3 = 1$), $\varphi_1(t) = t$ integrates to a rational $\varphi_2(t)$ with $1 - \varphi_2(t) = N_2(t)/(1 - t)^2$ of cubic numerator $N_2$. Requiring $N_2$ to factor over $\mathbb{Q}$ as $(1 - a t)^2 (1 - b t)$ with $2 a + b = 3$ (from $N_2'(0) = -3$) and requiring both simple-pole residues of $f(\varphi_2(t))$ at $t = 1/a$ and $t = 1/b$ to vanish simultaneously selects the exact rational solution $a = -3/26$, $b = 42/13$, which yields (1.10):
+\begin{equation*}
+f_5(y) = \frac{189}{4394} - \frac{10092}{2197 (1 - y)^2} + \frac{24389}{4394 (1 - y)^3} = \frac{189 (1 - y)^3 - 20184 (1 - y) + 24389}{4394 (1 - y)^3}, \tag{8.9}
+\end{equation*}
+where $2197 = 13^3$, $4394 = 2 \cdot 13^3$, and $24389 = 29^3$. One checks $f_5(0) = (189 - 20184 + 24389)/4394 = 1$ and $\gcd(189 u^3 - 20184 u + 24389, u^3) = 1$. Thus $\varphi_1(t) = t$, and integrating term-by-term gives for all $t \in \mathbb{C} \setminus \{1\}$:
+\begin{equation*}
+\varphi_2(t) = \frac{189}{4394}\, t - \frac{10092}{2197}\, \frac{t}{1 - t} + \frac{24389}{8788}\, \frac{t (2 - t)}{(1 - t)^2}, \qquad 1 - \varphi_2(t) = \frac{\bigl(1 + \frac{3}{26} t\bigr)^2 \bigl(1 - \frac{42}{13} t\bigr)}{(1 - t)^2} \in \mathbb{Q}(t). \tag{8.10}
+\end{equation*}
+In the rescaled variable $s = t / 26$, $1 - \varphi_2(26 s) = (1 + 3 s)^2 (1 - 84 s) / (1 - 26 s)^2$. Substituting (8.10) into $\varphi_3'(t) = f_5(\varphi_2(t))$ gives a rational function whose only finite poles are $t = -26/3$ (order $6$) and $t = 13/42$ (order $3$), with both simple-pole residues equal to zero, so $\varphi_3 \in \mathbb{Q}(t)$ is rational. Explicitly, in the rescaled variable $s = t / 26$,
+\begin{equation*}
+1 - \varphi_3(26 s) = \frac{E(s)}{845\, D(s)}, \qquad D(s) = (1 + 3 s)^5 (1 - 84 s)^2, \qquad E(s) = (845 - 945 s) D(s) - 841 Q_0(s), \tag{8.11}
+\end{equation*}
+where $Q_0 \in \mathbb{Z}[s]$ is the explicit degree-$7$ polynomial
+\begin{equation*}
+Q_0(s) = 25 s - 1290 s^2 + 6710 s^3 - 2106835 s^4 + 29099859 s^5 - 156944552 s^6 - 195668816 s^7, \tag{8.12}
+\end{equation*}
+so $\varphi_3(t) = \frac{189}{4394} t + \frac{841}{845}\, \frac{Q_0(t/26)}{D(t/26)} \in \mathbb{Q}(t)$ satisfies $\varphi_3(0) = 0$ and $\varphi_3'(t) = f_5(\varphi_2(t))$ identically (checked by polynomial ring identity). Thus $[\varphi_k]_0 \in \mathbb{C}(t)_0$ for all $k \le 3$.
+
+Next, substituting (8.11) into $\varphi_4'(t) = f_5(\varphi_3(t))$ gives in $s = t / 26$ the exact identity
+\begin{equation*}
+f_5\bigl(\varphi_3(26 s)\bigr) - \frac{189}{4394} = \frac{273325}{2}\, \frac{R(s)}{E(s)^3}, \qquad R(s) = -24\, D(s)^2 E(s) + 24505\, D(s)^3 \in \mathbb{Z}[s]. \tag{8.13}
+\end{equation*}
+Here $E(0) = 845 \ne 0$ and $\deg E = 8$, with leading coefficient $-945 \cdot 3^5 \cdot 84^2 = -1620304560 \ne 0$ (and $\deg R = 22$). We prove directly by arithmetic in $\mathbb{Z}[s]$ modulo $p = 11$ that $R(s)/E(s)^3$ admits no rational primitive in $\mathbb{C}(s)$. Suppose for contradiction that $R(s)/E(s)^3 = (A(s)/B(s))'$ with coprime $A, B \in \mathbb{C}[s]$, $B$ monic. Reducing $E(s)$ modulo $11$ gives
+\begin{equation*}
+E(s) \equiv 9 + 6 s + 4 s^2 + 10 s^3 + 10 s^4 + 8 s^5 + 5 s^6 + 9 s^7 + 5 s^8 \pmod{11}, \tag{8.14}
+\end{equation*}
+which is \emph{separable} modulo $11$: with $S_1(s) = 9 + 7 s + 6 s^3 + 10 s^4 + 10 s^5 + 8 s^6$ and $S_2(s) = 5 + 5 s + 3 s^2 + 8 s^3 + 3 s^4 + s^5 + s^6 + 10 s^7$, one has $S_1 E + S_2 E' \equiv 1 \pmod{11}$, so $\gcd(E, E') = 1$ in $\mathbb{C}[s]$ and every complex root of $E$ is simple. Comparing pole orders in $(A/B)' = R / E^3$ therefore forces $B \mid E^2$, so $A / B = W / E^2$ for a unique $W \in \mathbb{C}[s]$ solving the polynomial ODE
+\begin{equation*}
+W'(s) E(s) - 2 W(s) E'(s) = R(s). \tag{8.15}
+\end{equation*}
+Since $\deg R = 22$ and $\deg E = 8$, $\deg W \le 15$: if $\deg W = k \ge 16$, the leading coefficient of $W' E - 2 W E'$ is $(k - 16) \mathrm{lc}(W) \mathrm{lc}(E)$ (giving $k = 16$ at most, so subtracting a constant multiple of $E^2$ enforces $\deg W \le 15$). Because $E, R \in \mathbb{Z}[s]$ and (8.15) is a finite-dimensional linear system over $\mathbb{Q}$, applying any $\mathbb{Q}$-linear projection $\pi : \mathbb{C} \to \mathbb{Q}$ with $\pi(1) = 1$ coefficientwise to $W$ produces $W_{\mathbb{Q}} \in \mathbb{Q}[s]$ solving (8.15), and clearing denominators yields a positive integer $M \ge 1$ and $W_1 \in \mathbb{Z}[s]$ solving $W_1' E - 2 W_1 E' = M R$. Dividing both $W_1$ and $M$ by $11^{v_{11}(M)}$ if $11 \mid M$ (since if $11 \mid M$, then $11 \mid (W_1' E - 2 W_1 E')$; passing to $\mathbb{F}_{11}[s]$ where $\gcd(\overline{E}, \overline{E}') = 1$ forces $\overline{E} \mid \overline{W}_1$, and writing $\overline{W}_1 = \overline{E} \overline{V}$ yields $\overline{V}' \overline{E}^2 - \overline{V} \overline{E} \overline{E}' = 0$, hence $\overline{E} \mid \overline{V}$, so $\overline{W}_1 = \overline{E}^2 \overline{U}$ is congruent modulo $11$ to $c E^2$ of derivative $2 c E E'$ -- subtracting $c E^2$ leaves $11 \mid W_1$, allowing both $W_1$ and $M$ to be divided by $11$), we obtain $W_1 \in \mathbb{Z}[s]$ and $M \in \mathbb{Z}$ with $11 \nmid M$ satisfying $W_1' E - 2 W_1 E' = M R$.
+
+Finally, notice that $s \equiv -1 \pmod{11}$ is a root of (8.14). Shifting to $u = s + 1$ ($s = u - 1$) gives
+\[
+E(u - 1) \equiv 10 u + 2 u^2 + 7 u^3 \pmod{11, u^4}, \qquad D(u - 1) \equiv 9 + 2 u + 8 u^2 \pmod{11, u^3},
+\]
+\begin{equation*}
+R(u - 1) \equiv (-2) D(u - 1)^2 E(u - 1) + 8 D(u - 1)^3 \equiv 2 + 2 u + 5 u^2 \pmod{11, u^3}. \tag{8.16}
+\end{equation*}
+Write $W_1(u - 1) \equiv w_0 + w_1 u + w_2 u^2 + w_3 u^3 \pmod{11, u^4}$ and compare coefficients of $u^0, u^1, u^2$ in $W_1'(u - 1) E(u - 1) - 2 W_1(u - 1) E'(u - 1) \equiv M R(u - 1) \pmod{11}$:
+\begin{itemize}[leftmargin=1.8em]
+\item $u^0$: $-2 w_0 (10) \equiv 2 M \pmod{11} \implies 2 w_0 \equiv 2 M \implies w_0 \equiv M \pmod{11}$;
+\item $u^1$: $-w_1 (10) - 4 w_0 (2) \equiv 2 M \pmod{11} \implies w_1 \equiv 8 w_0 + 2 M \equiv 10 M \pmod{11}$;
+\item $u^2$: $-3 w_1 (2) - 6 w_0 (7) \equiv 5 M \pmod{11} \implies (-60 - 42 - 5) M = -107 M \equiv 3 M \equiv 0 \pmod{11}$.
+
+\end{itemize}
+Since $\gcd(3, 11) = 1$, this forces $11 \mid M$, a contradiction. Therefore $R(s)/E(s)^3$ has no rational primitive, so $[\varphi_4]_0 \notin \mathbb{C}(t)_0$, and Theorem 1.8(1) applies with $k_0 = 4$ to give $\varphi_k \in \mathcal{E}_1(0)$ for all $k < 5$, $\varphi_5 \notin \mathcal{L}^{\mathrm{an}}$, and $\varphi_m \notin \mathcal{L}(0)$ for all $m \ge 5$.
+\end{proof}
+
+\section{Generic Polynomial Rigidity for Autonomous Rational Equations (Theorem 1.9)}
+
+\subsection{Local Cauchy Circle-Integral Residue Functional}
+
+To prove both single-pole non-rationality and stability of the simple-pole residue of $\varphi_3'(t) = f(\varphi_2(t)) + \lambda$ under small perturbations as $|\lambda| \to \infty$, define for $z_0 \in \mathbb{C}$ and $r_0 \in \mathbb{C}^\times$ the normalized Cauchy circle-integral functional
+\begin{equation*}
+\mathcal{R}(z_0, r_0; g) = \frac{r_0}{2 \pi i} \oint_{|u| = 1} g(z_0 + r_0 u)\, du, \tag{9.1}
+\end{equation*}
+so that when $r_0 = \rho > 0$ is real, $\mathcal{R}(z_0, \rho; g) = \frac{1}{2 \pi i} \oint_{|z - z_0| = \rho} g(z)\, dz$. Clearly $\mathcal{R}(z_0, r_0; \cdot)$ is $\mathbb{C}$-linear on circle-integrable functions, satisfies the affine change-of-variables law $\mathcal{R}(z_0, r_0; g) = a^{-1} \mathcal{R}(0, \rho; w \mapsto g(z_0 + a w))$ for $r_0 = a \rho$ ($a \in \mathbb{C}^\times$, $\rho > 0$), and satisfies the uniform stability bound
+\begin{equation*}
+\bigl|\mathcal{R}(z_0, r_0; g_1) - \mathcal{R}(z_0, r_0; g_2)\bigr| \le |r_0| \sup_{|u| = 1} \bigl|g_1(z_0 + r_0 u) - g_2(z_0 + r_0 u)\bigr|. \tag{9.2}
+\end{equation*}
+
+\medskip
+\noindent\textbf{Lemma 9.1 (Exact circle-integral residue and model evaluation).}\begingroup\itshape Let $z_0, p \in \mathbb{C}$ and $r_0 \in \mathbb{C}^\times$ satisfy $|p - z_0| \ne |r_0|$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For $j = 1$, $\mathcal{R}(z_0, r_0; (z - p)^{-1}) = 1$ if $|p - z_0| < |r_0|$, and $0$ if $|p - z_0| > |r_0|$.
+\item Whenever $g$ admits a holomorphic primitive along the circle $\{z_0 + r_0 u : |u| = 1\}$ -- in particular, for every rational function $g = (A/B)'$ with no pole on $|z - z_0| = |r_0|$ -- one has $\mathcal{R}(z_0, r_0; g) = 0$.
+\item For every integer $m \ge 2$, setting $\rho_m = (4 m)^{-1} > 0$, one has $|(1 + w)^m - 1| \ge \frac{m}{2} |w|$ for all $|w| \le \rho_m$, and the rescaled model integrand $h_m(w) = (m - 1) \frac{(1 + w)^{m(m - 1)}}{((1 + w)^m - 1)^m}$ satisfies
+\begin{equation*}
+\mathcal{R}(0, \rho_m; h_m) = (m - 1) c_m > 0, \qquad c_m = \frac{1}{m} \binom{m - 2 + m^{-1}}{m - 1} > 0. \tag{9.3}
+\end{equation*}
+
+\end{enumerate}
+\endgroup\medskip
+\begin{proof}[Proof]
+Set $\xi = (p - z_0)/r_0$, so $|\xi| \ne 1$ and $\mathcal{R}(z_0, r_0; (z - p)^{-1}) = \frac{1}{2 \pi i} \oint_{|u| = 1} (u - \xi)^{-1}\, du$. If $|\xi| < 1$, Cauchy's integral formula on the unit disk gives $1$; if $|\xi| > 1$, $(u - \xi)^{-1}$ is holomorphic on the closed unit disk and Cauchy-Goursat gives $0$, proving (1). Part (2) is immediate from the fundamental theorem of calculus for circle integrals applied to $u \mapsto F(z_0 + r_0 u)$ where $F' = g$ along the circle. For (3), if $|w| \le (4 m)^{-1}$ then $m |w| \le 1/4$ and $\binom{m}{k} \le m^k / 2$ for every $k \ge 2$, so $\bigl|\sum_{k=2}^m \binom{m}{k} w^k\bigr| \le \frac{m |w|}{2} \sum_{j=1}^{m - 1} 4^{-j} \le \frac{m}{2} |w|$, giving $|(1 + w)^m - 1| \ge m |w| - \frac{m}{2} |w| = \frac{m}{2} |w|$. In particular, $(1 + w)^m \ne 1$ on $|w| = \rho_m$, and every nonzero root $\zeta_l = e^{2 \pi i l / m} - 1$ ($1 \le l < m$) satisfies $|\zeta_l| > \rho_m$, whereas $\zeta_0 = 0$ has $|\zeta_0| = 0 < \rho_m$. Applying Lemma 8.3 with $(r, q_0) = (m, m - 1)$ expresses $(1 + w)^{m(m - 1)}/((1 + w)^m - 1)^m$ as $G(w) + c_m \sum_{l=0}^{m - 1} e^{2 \pi i l / m} (w - \zeta_l)^{-1}$ where $G$ has an explicit rational primitive on $|w| = \rho_m$; integrating via (1) and (2) drops $G$ and every $l \ge 1$, leaving $c_m$ and hence $\mathcal{R}(0, \rho_m; h_m) = (m - 1) c_m > 0$.
+\end{proof}
+
+The model $h_m$ governs the third Picard iterate of $y' = f(y) + \lambda$ in the residue-free regime as $|\lambda| \to \infty$:
+\[
+\varphi_1(t) = v t \quad (v = f(0) + \lambda), \qquad \varphi_2'(t) = \lambda + f(v t) = v - f(0) + \frac{c}{(v t - q)^m} + f_{\mathrm{rem}}(v t),
+\]
+so integrating from $0$ to $t$ gives
+\begin{equation*}
+\varphi_2(t) = v t - \frac{c}{(m - 1) v (v t - q)^{m - 1}} + O(v^{-1}). \tag{9.4}
+\end{equation*}
+Zoom in near the pole $v t = q$ at the exact multiscale coordinate $v t = q + \varepsilon (1 + w)$, where $\varepsilon \in \mathbb{C}^\times$ is chosen with
+\begin{equation*}
+\varepsilon^m = \frac{c}{(m - 1) v}, \qquad |\varepsilon| = \left(\frac{|c|}{(m - 1) |v|}\right)^{1/m} \asymp |\lambda|^{-1/m} \to 0. \tag{9.5}
+\end{equation*}
+Substituting $v t = q + \varepsilon (1 + w)$ and $c / ((m - 1) v) = \varepsilon^m$ into (9.4) balances the two leading terms to order $\varepsilon$:
+\begin{equation*}
+\varphi_2(t) - q = \varepsilon (1 + w) - \frac{\varepsilon^m}{\varepsilon^{m - 1} (1 + w)^{m - 1}} + O(|\lambda|^{-1}) = \varepsilon \left(\frac{(1 + w)^m - 1}{(1 + w)^{m - 1}} + \eta(w)\right), \tag{9.6}
+\end{equation*}
+where in the residue-free regime ($c_{p, 1} = 0$ for all $p$) every subleading term $(v t - q)^{-(j - 1)}$ ($2 \le j \le m - 1$) contributes $O(|v|^{-1} |\varepsilon|^{-(j - 1)})$, which after division by $|\varepsilon| \asymp |v|^{-1/m}$ has size $O(|\varepsilon|^{m - j}) = O(|\varepsilon|) \to 0$ uniformly on $|w| = \rho_m$ as $|\lambda| \to \infty$.
+
+\subsection{Proof of Theorem 1.9}
+
+\begin{proof}[Proof of Theorem 1.9]
+If $\deg Q = 0$, then $f$ is a polynomial, so for every $\lambda \in \mathbb{C}$ every Picard iterate $\varphi_k$ of $y' = f(y) + \lambda$ is a polynomial and lies in $\mathcal{E}_1(0) \subseteq \mathcal{L}(0)$. Since $\mathbb{C}$ is unbounded, this gives (a) $\implies$ (b) and (a) $\implies$ (c). For (3), let $f(y) = (1 - y)^{-2}$ and fix any $\lambda \in \mathbb{C}$. Put $v = 1 + \lambda$. If $v = 0$ ($\lambda = -1$), then $\varphi_k = 0 \in \mathcal{E}_1(0)$ for all $k$. If $v \ne 0$, then $\varphi_0 = 0$, $\varphi_1(t) = v t$, and $\varphi_2(t) = \lambda t + \frac{1}{v}\bigl((1 - v t)^{-1} - 1\bigr) \in \mathbb{C}(t)$ is rational and regular at $0$; hence $\varphi_3'(t) = (1 - \varphi_2(t))^{-2} + \lambda$ is a rational function regular at $0$, so its primitive $\varphi_3$ decomposes via (7.1) into a rational function plus finitely many logarithms $c_p \log(1 - t/p)$ and belongs to $\mathcal{E}_1(0)$.
+
+It remains to prove (2) (which immediately implies (c) $\implies$ (a) and (b) $\implies$ (a)). Assume $\deg Q \ge 1$, and write $f(y) = P_0(y) + \sum_{p \in S} \sum_{j=1}^{m_p} c_{p, j} (y - p)^{-j}$ via (7.1) with $S = Q^{-1}(0) \subseteq \mathbb{C} \setminus \{0\}$ nonempty and $c_{p, m_p} \ne 0$ for all $p \in S$.
+
+\emph{Case A: some $p_0 \in S$ has nonzero simple-pole residue $c_{p_0, 1} \ne 0$.} Choose $R = |f(0)| + 1 > 0$. For every $\lambda \in \mathbb{C}$ with $|\lambda| > R$, one has $v = f(0) + \lambda \ne 0$, $\varphi_1(t) = v t$, and $\varphi_2'(t) = \lambda + f(v t)$ has a simple pole at $t_0 = p_0 / v \ne 0$ with residue $c_{p_0, 1} / v \ne 0$. Hence $[\varphi_2]_0 \notin \mathbb{C}(t)_0$. Since $f(y) + \lambda = (P(y) + \lambda Q(y))/Q(y)$ is still coprime to $Q$ with $Q(0) \ne 0$, Theorem 1.8(1) gives $k_0 = 2$: $\varphi_3 \notin \mathcal{L}^{\mathrm{an}}$ and $\varphi_m \notin \mathcal{L}(0)$ (hence $\varphi_m \notin \mathcal{E}_1(0)$) for all $m \ge 3$, including $m = 4$.
+
+\emph{Case B: $c_{p, 1} = 0$ for every $p \in S$.} Then every $p \in S$ has $m_p \ge 2$, and $f$ has an exact rational primitive $F(y) = \int_0^y (f(u) - f(0))\, du$ (with $F(0) = 0$ and poles only in $S$ of orders $m_p - 1 \ge 1$). Fix one pole $q \in S$, set $m = m_q \ge 2$ and $c = c_{q, m} \ne 0$, so
+\[
+F(y) = -\frac{c}{(m - 1)(y - q)^{m - 1}} + F_{\mathrm{rem}}(y), \qquad f(y) = \frac{c}{(y - q)^m} + f_{\mathrm{rem}}(y),
+\]
+where $F_{\mathrm{rem}}$ has pole order $\le m - 2$ at $q$ and poles elsewhere only in $S \setminus \{q\}$, and $f_{\mathrm{rem}}$ has pole order $\le m - 1$ at $q$ and poles elsewhere only in $S \setminus \{q\}$. For every $\lambda$ with $v = f(0) + \lambda \ne 0$, $\varphi_1(t) = v t$ and
+\[
+\varphi_2(t) = v t - f(0) t + \frac{1}{v}\, F(v t) \in \mathbb{C}(t)
+\]
+is rational. For $w$ on the fixed circle $|w| = \rho_m = (4 m)^{-1}$, Lemma 9.1(3) gives $|(1 + w)^m - 1| \ge \frac{m}{2} \rho_m = 1/8$ while $7/8 \le |1 + w| \le 2$, so $h_{\mathrm{den}}(w) = \frac{(1 + w)^m - 1}{(1 + w)^{m - 1}}$ satisfies $|h_{\mathrm{den}}(w)| \ge \mu_0 = 2^{-(m + 2)} > 0$. Setting $L_0 = (m - 1) c_m > 0$, we have $\mathcal{R}(0, \rho_m; h_m) = L_0$ for $h_m(w) = (m - 1) h_{\mathrm{den}}(w)^{-m}$.
+
+By (9.5)-(9.6), for $|\lambda| > R$ (with an explicit $R > 0$ chosen large enough that $|\varepsilon|(1 + \rho_m) < \frac{1}{2} \min_{p \in S \setminus \{q\}} |p - q|$, $|\eta(w)| \le \mu_0 / 2$ on $|w| = \rho_m$, and the perturbation in $\mathcal{R}$ below has norm at most $2 L_0 / 3$), setting $t(w) = \frac{q + \varepsilon (1 + w)}{v}$ yields for every $w$ on $|w| = \rho_m$:
+\[
+\varphi_2(t(w)) - q = \varepsilon\bigl(h_{\mathrm{den}}(w) + \eta(w)\bigr) \ne 0, \qquad |\eta(w)| \le C_1 |\varepsilon| \to 0,
+\]
+(note there is no $\log |\lambda|$ term because $c_{q, 1} = 0$, so every term of $F_{\mathrm{rem}}(q + \varepsilon(1 + w))$ has size $O(|\varepsilon|^{-(m - 2)})$, and dividing by $v \varepsilon = \frac{c}{m - 1} \varepsilon^{-(m - 1)}$ produces $O(|\varepsilon|)$), and hence substituting into $\varphi_3'(t(w)) = f(\varphi_2(t(w))) + \lambda = \frac{c}{(\varphi_2(t(w)) - q)^m} + f_{\mathrm{rem}}(\varphi_2(t(w))) + \lambda$ and dividing by $v = \frac{c}{m - 1} \varepsilon^{-m}$ gives
+\begin{equation*}
+v^{-1}\bigl(\varphi_3'(t(w)) - \lambda\bigr) = h_m(w) + E_\lambda(w) = (m - 1)\, \frac{(1 + w)^{m(m - 1)}}{\bigl((1 + w)^m - 1\bigr)^m} + E_\lambda(w), \tag{9.7}
+\end{equation*}
+with $\rho_m \sup_{|w| = \rho_m} |E_\lambda(w)| \le C_2 |\varepsilon| \le \frac{2}{3} L_0$ for $|\lambda| > R$ (the $f_{\mathrm{rem}}$ terms are $O(|\varepsilon|^{-(m - 1)})$, which divided by $c \varepsilon^{-m}$ are again $O(|\varepsilon|)$, and the constant shift $\lambda$ vanishes upon contour integration). If $[\varphi_3]_0 \in \mathbb{C}(t)_0$, then $\varphi_3'(t) = f(\varphi_2(t)) + \lambda$ agrees globally on its regular domain with a rational derivative $(A_3/B_3)'$ having no poles on the circle $t(|w| = \rho_m)$ (since $f \circ \varphi_2 + \lambda$ is analytic along that circle), so by change of variables and Lemma 9.1(2) we obtain $\mathcal{R}(0, \rho_m; v^{-1}(\varphi_3' \circ t - \lambda)) = 0$. Comparing with (9.3) via (9.2) and (9.7) forces
+\[
+L_0 = \bigl|\mathcal{R}(0, \rho_m; h_m)\bigr| = \bigl|\mathcal{R}(0, \rho_m; E_\lambda)\bigr| \le \rho_m \sup_{|w| = \rho_m} |E_\lambda(w)| \le \frac{2}{3} L_0,
+\]
+a contradiction. Hence $[\varphi_3]_0 \notin \mathbb{C}(t)_0$ for every $\lambda$ with $|\lambda| > R$, and Theorem 1.8(1) applies with $k_0 = 3$ (or $k_0 = 2$, already impossible since $[\varphi_2]_0 \in \mathbb{C}(t)_0$): $\varphi_4 \notin \mathcal{L}^{\mathrm{an}}$ (so $\varphi_4 \notin \mathcal{L}(0)$, $\varphi_4 \notin \mathcal{E}_1(0)$, and $\neg(\varphi_3 \in \mathcal{L}^{\mathrm{an}} \wedge \varphi_4 \in \mathcal{L}^{\mathrm{an}})$). Combining Cases A and B completes the proof of Theorem 1.9.
+\end{proof}
+
+\section{Formalization Summary}
+
+All definitions, differential-algebraic lemmas, analytic-continuation transfer theorems, and main results of Sections~1--9 are formalized and mechanically verified in Lean~4 with Mathlib in \texttt{Mathoverflow484201.\allowbreak lean} (7,016 lines, inside namespace \texttt{Mathoverflow484201}), importing only the two modules \texttt{Mathlib.Analysis.\allowbreak Complex.\allowbreak Polynomial.\allowbreak Basic} and \texttt{Mathlib.Analysis.\allowbreak SpecialFunctions.\allowbreak Complex.\allowbreak Analytic}, and depending exclusively on the three standard foundational axioms \texttt{propext}, \texttt{Classical.\allowbreak choice}, and \texttt{Quot.sound}. No custom axioms, unproved assumptions, or external computations are used. Table~\ref{tab:lean} indexes all forty-nine named public declarations of the module \texttt{Mathoverflow484201.lean} (seventeen definitions and inductive predicates together with thirty-two exported theorems and lemmas; four accompanying algebraic instances on \texttt{holGermSubring} and \texttt{MeroGerm} at \texttt{\#L1175}, \texttt{\#L1195}, \texttt{\#L1199}, and \texttt{\#L1203} provide the integral-domain, field, algebra, and fraction-ring structures).
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth}l>{\raggedright\arraybackslash}p{0.43\textwidth}@{}}
+\caption{Named public declarations in \texttt{Mathoverflow484201.lean} with exact line numbers.}\label{tab:lean} \\
+\toprule
+Declaration (line) & Kind & Mathematical content \\
+\midrule
+\endfirsthead
+\toprule
+Declaration (line) & Kind & Mathematical content \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\leandecl{IsFieldDeriv}{25} & \texttt{def} & Ring derivation $D$ (additivity and Leibniz rule) \\
+\leandecl{HasLiouvilleForm}{29} & \texttt{def} & Liouville form $D v_0 + \sum_i c_i D v_i / v_i$ with $D c_i = 0$ \\
+\leandecl{IsDiffSubfield}{34} & \texttt{def} & Differential subfield ($D(K) \subseteq K$) \\
+\leandecl{IsElemTower}{38} & \texttt{inductive} & Finite algebraic/logarithmic/exponential tower with shared constants \\
+\leandecl{isElemTower\_\allowbreak{}le}{795} & \texttt{lemma} & Subfield inclusion $K \subseteq L$ along an elementary tower \\
+\leandecl{isElemTower\_\allowbreak{}diffSubfield}{804} & \texttt{lemma} & Differential-subfield invariance of $K$ and $L$ \\
+\leandecl{liouville\_\allowbreak{}theorem\_\allowbreak{}form}{823} & \texttt{theorem} & Characteristic-zero descent of Liouville form along \texttt{IsElemTower} \\
+\leandecl{liouville\_\allowbreak{}theorem}{914} & \texttt{theorem} & Theorem 1.2 (Liouville's theorem on integration in finite terms, (1.4)) \\
+\leandecl{IsElementaryAt}{1037} & \texttt{inductive} & One-variable direct local elementary germ class $\mathcal{E}_1(z_0)$ \\
+\leandecl{IsElementary2At}{1057} & \texttt{inductive} & Two-variable direct local elementary germ class $\mathcal{E}_2(p_0)$ \\
+\leandecl{IsElementaryAnalytic}{1076} & \texttt{def} & Analytic-continuation elementary class $\mathcal{E}_1^{\mathrm{an}}$ at $0$ \\
+\leandecl{IsElementary2Analytic}{1082} & \texttt{def} & Analytic-continuation elementary class $\mathcal{E}_2^{\mathrm{an}}$ at $(0, 0)$ \\
+\leandecl{IsPicardSeq}{1088} & \texttt{def} & Local Picard iterate sequence (1.2) \\
+\leandecl{IsElementaryAt.\allowbreak{}analyticAt}{1093} & \texttt{lemma} & Analyticity at $z_0$ of every $g \in \mathcal{E}_1(z_0)$ \\
+\leandecl{IsElementary2At.\allowbreak{}analyticAt}{1101} & \texttt{lemma} & Analyticity at $p_0$ of every $f \in \mathcal{E}_2(p_0)$ \\
+\leandecl{IsElementaryAt.\allowbreak{}isElementaryAnalytic}{1108} & \texttt{lemma} & Inclusion $\mathcal{E}_1(0) \subseteq \mathcal{E}_1^{\mathrm{an}}$ \\
+\leandecl{IsElementary2At.\allowbreak{}isElementary2Analytic}{1115} & \texttt{lemma} & Inclusion $\mathcal{E}_2(0, 0) \subseteq \mathcal{E}_2^{\mathrm{an}}$ \\
+\leandecl{holGermSubring}{1164} & \texttt{def} & Integral domain $\mathcal{O}_{z_0}$ of analytic function germs at $z_0$ \\
+\leandecl{MeroGerm}{1192} & \texttt{def} & Differential field $\mathcal{M}_{z_0} = \mathrm{Frac}(\mathcal{O}_{z_0})$ \\
+\leandecl{toMero}{1214} & \texttt{def} & Canonical embedding of analytic germs into $\mathcal{M}_{z_0}$ \\
+\leandecl{holDeriv}{1269} & \texttt{def} & Complex derivation $D[g]_{z_0} = [g']_{z_0}$ on $\mathcal{O}_{z_0}$ \\
+\leandecl{meroDeriv}{1287} & \texttt{def} & Quotient-rule derivation $D$ on $\mathcal{M}_{z_0}$ \\
+\leandecl{meroDeriv\_\allowbreak{}isFieldDeriv}{1293} & \texttt{lemma} & Verification that \texttt{meroDeriv} is a field derivation \\
+\leandecl{meroDeriv\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}iff}{1358} & \texttt{lemma} & Constant field $\ker D = \mathbb{C}$ in $\mathcal{M}_{z_0}$ \\
+\leandecl{ratSubfield}{1405} & \texttt{def} & Rational-function subfield $\mathbb{C}(z)_{z_0} \subseteq \mathcal{M}_{z_0}$ \\
+\leandecl{ratSubfield\_\allowbreak{}isDiffSubfield}{1416} & \texttt{lemma} & Differential stability of $\mathbb{C}(z)_{z_0}$ \\
+\leandecl{IsLiouvilleAt}{1459} & \texttt{def} & Meromorphic-tower elementary predicate $\mathcal{L}(z_0)$ \\
+\leandecl{IsLiouvilleElementary}{1464} & \texttt{def} & Analytic-continuation Liouville predicate $\mathcal{L}^{\mathrm{an}}$ \\
+\leandecl{isElementaryAt\_\allowbreak{}isLiouvilleAt}{1515} & \texttt{theorem} & Theorem 1.2 inclusion $\mathcal{E}_1(z_0) \subseteq \mathcal{L}(z_0)$ \\
+\leandecl{isElementaryAnalytic\_\allowbreak{}isLiouville}{1549} & \texttt{theorem} & Theorem 1.2 inclusion $\mathcal{E}_1^{\mathrm{an}} \subseteq \mathcal{L}^{\mathrm{an}}$ \\
+\leandecl{picardSeq\_\allowbreak{}analyticAt}{1802} & \texttt{lemma} & Analyticity and vanishing at $0$ of all Picard iterates \\
+\leandecl{exists\_\allowbreak{}unique\_\allowbreak{}picardSeq}{1812} & \texttt{theorem} & Theorem 1.3 existence and germ-uniqueness of Picard sequences \\
+\leandecl{picard\_\allowbreak{}nonelementary\_\allowbreak{}irreversible}{1833} & \texttt{theorem} & Theorem 1.3 irreversibility of non-elementarity for rational-in-$y$ $f$ \\
+\leandecl{picard\_\allowbreak{}linear\_\allowbreak{}nonelementary\_\allowbreak{}irreversible}{1925} & \texttt{lemma} & Theorem 1.3 analytic-continuation irreversibility for linear equations \\
+\leandecl{question2\_\allowbreak{}polynomial\_\allowbreak{}prefix\_\allowbreak{}irreversible}{2480} & \texttt{theorem} & Theorem 1.4(1) (polynomial prefix and permanent failure for every $n \ge 1$) \\
+\leandecl{mathoverflow\_\allowbreak{}484201\_\allowbreak{}question2}{2544} & \texttt{theorem} & Question 1.1(2) affirmative resolution for every $n \ge 1$ \\
+\leandecl{question2\_\allowbreak{}constant\_\allowbreak{}linear\_\allowbreak{}family}{2566} & \texttt{theorem} & Theorem 1.4(2) (Hermite-Gaussian constant-linear family for every $n \ge 1$) \\
+\leandecl{autonomous\_\allowbreak{}threshold\_\allowbreak{}two}{2806} & \texttt{theorem} & Proposition 5.1 (autonomous threshold $n = 2$ via $y' = e^{y^2}$) \\
+\leandecl{affine\_\allowbreak{}exp\_\allowbreak{}trig\_\allowbreak{}classification}{2825} & \texttt{theorem} & Theorem 1.5(1)-(2) (classification and quantized resonance $n = 3$ vs $4$) \\
+\leandecl{affine\_\allowbreak{}trig\_\allowbreak{}failure\_\allowbreak{}three}{2904} & \texttt{theorem} & Theorem 1.5(3) (autonomous trigonometric failure at $n = 3$) \\
+\leandecl{linear\_\allowbreak{}const\_\allowbreak{}coeff\_\allowbreak{}stability}{2933} & \texttt{theorem} & Theorem 1.6(1) (constant-coefficient linear stability equivalence) \\
+\leandecl{linear\_\allowbreak{}exp\_\allowbreak{}poly\_\allowbreak{}classification}{3126} & \texttt{theorem} & Theorem 1.6(2) (complete classification of $y' = P(t) e^{Q(t)} + \lambda y$) \\
+\leandecl{linear\_\allowbreak{}rational\_\allowbreak{}poly\_\allowbreak{}hom\_\allowbreak{}elementary}{3943} & \texttt{theorem} & Theorem 1.7(1) (universal elementarity for $a \in \mathbb{C}(t)$, $b \in \mathbb{C}[t]$) \\
+\leandecl{linear\_\allowbreak{}single\_\allowbreak{}pole\_\allowbreak{}elementary}{4031} & \texttt{theorem} & Theorem 1.7(2) (universal elementarity for single-pole linear equations) \\
+\leandecl{linear\_\allowbreak{}two\_\allowbreak{}pole\_\allowbreak{}parity\_\allowbreak{}classification}{4394} & \texttt{theorem} & Theorem 1.7(3) (exact odd-parity dichotomy for $y' = a(t) + \frac{2 t}{t^2 - 1} y$) \\
+\leandecl{linear\_\allowbreak{}two\_\allowbreak{}pole\_\allowbreak{}rational\_\allowbreak{}threshold}{4441} & \texttt{theorem} & Theorem 1.7(4) (explicit $a_n \in \mathbb{Q}[t]$ for every threshold $n \ge 3$) \\
+\leandecl{autonomous\_\allowbreak{}rational\_\allowbreak{}log\_\allowbreak{}barrier}{4905} & \texttt{theorem} & Theorem 1.8(1) (logarithmic barrier: all elementary iff all rational) \\
+\leandecl{autonomous\_\allowbreak{}rational\_\allowbreak{}thresholds\_\allowbreak{}three\_\allowbreak{}four\_\allowbreak{}five}{5604} & \texttt{theorem} & Theorem 1.8(2)-(4) (exact thresholds $n = 3, 4$ and single-pole $f_5 \in \mathbb{Q}(y)$) \\
+\leandecl{autonomous\_\allowbreak{}rational\_\allowbreak{}generic\_\allowbreak{}polynomial\_\allowbreak{}iff}{6923} & \texttt{theorem} & Theorem 1.9 (generic polynomial rigidity on $\mathbb{C}(y)$, sharp at $k = 4$) \\
+\end{longtable}
+}
+
+\begin{thebibliography}{9}
+
+\bibitem{Bronstein2005}
+M.~Bronstein, \emph{Symbolic Integration~I: Transcendental Functions}, 2nd ed., Algorithms and Computation in Mathematics, vol.~1, Springer-Verlag, Berlin, 2005, \url{https://doi.org/10.1007/b138171}.
+
+\bibitem{Chen2022}
+S.~Chen, \emph{Stability problems in symbolic integration}, in \emph{Proceedings of the 2022 International Symposium on Symbolic and Algebraic Computation (ISSAC 2022)}, Assoc.\ Comput.\ Mach., New York, 2022, pp.~517--524 (arXiv:2202.06305), \url{https://doi.org/10.1145/3476446.3535502}.
+
+\bibitem{ChenFengGuoLu2023}
+S.~Chen, R.~Feng, Z.~Guo, and W.~Lu, \emph{Stability problems on D-finite functions}, in \emph{Proceedings of the 2023 International Symposium on Symbolic and Algebraic Computation (ISSAC 2023)}, Assoc.\ Comput.\ Mach., New York, 2023, pp.~164--172 (arXiv:2311.05897), \url{https://doi.org/10.1145/3597066.3597085}.
+
+\bibitem{Hanson2024}
+James E Hanson, \emph{When could a diligent calculus student compute all Picard iterates algebraically?}, MathOverflow question 484201 (asked December 16, 2024), \url{https://mathoverflow.net/questions/484201}.
+
+\bibitem{Liouville1835}
+J.~Liouville, \emph{M\'emoire sur l'int\'egration d'une classe de fonctions transcendantes}, J.\ Reine Angew.\ Math.\ \textbf{13} (1835), 93--118, \url{https://doi.org/10.1515/crll.1835.13.93}.
+
+\bibitem{Ostrowski1946}
+A.~Ostrowski, \emph{Sur les relations alg\'ebriques entre les int\'egrales ind\'efinies}, Acta Math.\ \textbf{78} (1946), 315--318, \url{https://doi.org/10.1007/BF02421605}.
+
+\bibitem{Risch1969}
+R.~H. Risch, \emph{The problem of integration in finite terms}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{139} (1969), 167--189, \url{https://doi.org/10.1090/S0002-9947-1969-0237477-8}.
+
+\bibitem{Rosenlicht1968}
+M.~Rosenlicht, \emph{Liouville's theorem on functions with elementary integrals}, Pacific J.\ Math.\ \textbf{24} (1968), no.~1, 153--161, \url{https://doi.org/10.2140/pjm.1968.24.153}.
+
+\bibitem{Rosenlicht1972}
+M.~Rosenlicht, \emph{Integration in finite terms}, Amer.\ Math.\ Monthly \textbf{79} (1972), no.~9, 963--972, \url{https://doi.org/10.1080/00029890.1972.11993166}.
+
+\end{thebibliography}
+
+\end{document}

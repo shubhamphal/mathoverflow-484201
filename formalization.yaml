@@ -1,0 +1,237 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Elementary Functions and Thresholds of Non-Elementarity in Picard Iteration (MathOverflow 484201)"
+  description: >-
+    Complete, self-contained Lean 4 / Mathlib formalization resolving Question 2
+    and establishing a comprehensive classification theory for Question 1 of
+    MathOverflow 484201 (posed by James E Hanson on December 16, 2024), together
+    with the companion 28-page AMS LaTeX paper in paper/mathoverflow_484201.tex. From
+    first principles over only two Mathlib imports, we prove Liouville's theorem
+    on integration in finite terms in characteristic zero across arbitrary finite
+    algebraic, logarithmic, and exponential differential field towers, and bridge
+    both direct local elementary germs and analytic-continuation elementary
+    functions to Liouville towers in the differential field of meromorphic germs.
+    For the Picard iteration phi_0 = 0, phi_{k+1}'(t) = f(t, phi_k(t)),
+    phi_{k+1}(0) = 0, we prove local existence, uniqueness, and irreversibility
+    of non-elementarity for rational-in-y and linear equations; prove that an
+    elementary analytic vector field has elementary phi_k for all k < n and
+    non-elementary phi_n if and only if n >= 1 (realized for every n >= 1 by both
+    nonlinear entire polynomial-prefix and constant-linear entire Hermite-Gaussian
+    families, with autonomous threshold n = 2); classify autonomous affine
+    exponential and trigonometric equations (including the quantized resonance
+    jump from n = 3 to n = 4), constant-coefficient linear equations and
+    P(t) exp(Q(t)), and variable-coefficient rational linear equations (proving
+    universal elementarity for polynomial-homogeneous and single-pole cases, the
+    odd-parity dichotomy for y' = a(t) + (2t/(t^2 - 1)) y, and explicit rational
+    polynomials a_n achieving every threshold n >= 3); and establish for
+    autonomous rational equations y' = f(y) the logarithmic barrier (all phi_k
+    elementary iff all phi_k rational), exact thresholds n = 3, 4, 5 (including
+    an explicit single-pole f_5 in Q(y) with rational phi_2, phi_3 and
+    logarithmic phi_4), and generic additive-shift polynomial rigidity on C(y)
+    with sharp cutoff k = 4.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.CA", "math.CV", "math.AC"]
+  msc2020: ["12H05", "34A12", "30D05", "34M15", "68W30"]
+
+sources:
+  - title: "Elementary Functions and Thresholds of Non-Elementarity in Picard Iteration"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_484201.tex"
+    relationship: "other"
+    note: "Original complete resolution of Question 2 and systematic classification across five canonical regimes of Question 1 of MathOverflow 484201, built on a self-contained characteristic-zero proof of Liouville's theorem and analytic-continuation meromorphic-germ soundness; formalized in Mathoverflow484201.lean with AMS paper paper/mathoverflow_484201.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "When could a diligent calculus student compute all Picard iterates algebraically?"
+    authors:
+      - "James E Hanson"
+    type: "website"
+    location: "https://mathoverflow.net/questions/484201"
+    relationship: "background"
+    note: "Source MathOverflow question 484201 (asked December 16, 2024; with comments by Timothy Chow and Alexandre Eremenko), asking for an elementary analytic vector field f(t, y) around (0, 0) with Picard iterates phi_0 = 0, phi_{k+1}(t) = int_0^t f(s, phi_k(s)) ds: (1) necessary and sufficient conditions for all phi_k to be elementary, and (2) for which n there exists an elementary f whose first non-elementary Picard iterate is phi_n."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete, self-contained proof over Mathlib (using only two Mathlib imports:
+    Mathlib.Analysis.Complex.Polynomial.Basic and
+    Mathlib.Analysis.SpecialFunctions.Complex.Analytic) of all thirty-two
+    exported theorems and lemmas in namespace Mathoverflow484201, including
+    Liouville's theorem in characteristic zero, meromorphic-germ and
+    analytic-continuation soundness, Question 2 for every n >= 1, and all five
+    Question 1 classification and rigidity theorems (including the explicit
+    n = 5 single-pole rational witness and sharp k = 4 generic polynomial
+    rigidity on C(y)).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent referee and comparator verification, and companion 28-page AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 150 minutes end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow question 484201 (James E Hanson, December 16, 2024); formalized directly over Mathlib without sorry, decide, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents proved characteristic-zero Liouville's theorem and its analytic-continuation meromorphic-germ bridge, resolved Question 2 and the five Question 1 classification and rigidity regimes (including the single-pole rational n = 5 threshold witness with mod-11 residue obstruction and the k = 4 generic polynomial rigidity theorem), wrote Mathoverflow484201.lean, and prepared paper/mathoverflow_484201.tex."
+
+fidelity:
+  divergences: "None. IsElementaryAt and IsElementary2At formalize local complex elementary functions closed under constants, coordinates, field operations, exp, principal-branch log on the slit plane, composition, and local germ congruence; IsElementaryAnalytic and IsElementary2Analytic extend these across arbitrary analytic continuation along connected open sets containing the origin (making every non-elementarity conclusion strictly stronger, while every positive witness holds in the smaller direct class IsElementaryAt at 0); and IsPicardSeq formalizes verbatim the initial value iteration phi_0 = 0, phi_{k+1}(0) = 0, phi_{k+1}'(t) = f(t, phi_k(t)) near 0."
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and comparator across all thirty-two exported theorems and lemmas (zero sorry, zero decide or native_decide, zero maxHeartbeats overrides, exclusively standard axioms propext, Classical.choice, and Quot.sound), verbatim fidelity check against MathOverflow question 484201, independent exact symbolic verification of the Table 1 rational polynomial witnesses and the Section 8.2 single-pole n = 5 rational and mod-11 Bezout/adic certificates, and programmatic alignment audit of all forty-nine public declarations against paper/mathoverflow_484201.tex."
+
+alignment:
+  statements:
+    - source: "Section 2 (paper/mathoverflow_484201.tex); subfield inclusion K <= L along an elementary differential tower"
+      lean_declaration: "Mathoverflow484201.isElemTower_le"
+      relationship: "exact"
+      notes: "Structural inclusion lemma for IsElemTower."
+    - source: "Section 2 (paper/mathoverflow_484201.tex); differential-subfield invariance of base and top fields in IsElemTower"
+      lean_declaration: "Mathoverflow484201.isElemTower_diffSubfield"
+      relationship: "exact"
+      notes: "Preservation of IsDiffSubfield along IsElemTower."
+    - source: "Section 2.1-2.2 (paper/mathoverflow_484201.tex); characteristic-zero descent of HasLiouvilleForm along IsElemTower"
+      lean_declaration: "Mathoverflow484201.liouville_theorem_form"
+      relationship: "exact"
+      notes: "Inductive algebraic, logarithmic, and exponential descent in characteristic zero."
+    - source: "Theorem 1.2 (paper/mathoverflow_484201.tex); Liouville's theorem on integration in finite terms in characteristic zero"
+      lean_declaration: "Mathoverflow484201.liouville_theorem"
+      relationship: "exact"
+      notes: "Self-contained proof over arbitrary finite algebraic/logarithmic/exponential towers."
+    - source: "Section 1.2 (paper/mathoverflow_484201.tex); local analyticity of every one-variable elementary germ in IsElementaryAt"
+      lean_declaration: "Mathoverflow484201.IsElementaryAt.analyticAt"
+      relationship: "exact"
+      notes: "Structural induction establishing AnalyticAt C g z_0."
+    - source: "Section 1.2 (paper/mathoverflow_484201.tex); local analyticity of every two-variable elementary germ in IsElementary2At"
+      lean_declaration: "Mathoverflow484201.IsElementary2At.analyticAt"
+      relationship: "exact"
+      notes: "Structural induction establishing AnalyticAt C f p_0."
+    - source: "Section 1.2 (paper/mathoverflow_484201.tex); inclusion of direct elementary germs at 0 into IsElementaryAnalytic"
+      lean_declaration: "Mathoverflow484201.IsElementaryAt.isElementaryAnalytic"
+      relationship: "exact"
+      notes: "Direct-to-analytic-continuation inclusion in one variable."
+    - source: "Section 1.2 (paper/mathoverflow_484201.tex); inclusion of direct elementary germs at (0, 0) into IsElementary2Analytic"
+      lean_declaration: "Mathoverflow484201.IsElementary2At.isElementary2Analytic"
+      relationship: "exact"
+      notes: "Direct-to-analytic-continuation inclusion in two variables."
+    - source: "Section 2.3 (paper/mathoverflow_484201.tex); meroDeriv is a field derivation on MeroGerm z_0"
+      lean_declaration: "Mathoverflow484201.meroDeriv_isFieldDeriv"
+      relationship: "exact"
+      notes: "Quotient-rule extension of holDeriv to the fraction field MeroGerm z_0."
+    - source: "Section 2.3 (paper/mathoverflow_484201.tex); constant subfield of (MeroGerm z_0, meroDeriv) consists precisely of complex constants"
+      lean_declaration: "Mathoverflow484201.meroDeriv_eq_zero_iff"
+      relationship: "exact"
+      notes: "Characterization of differential constants in MeroGerm z_0."
+    - source: "Section 2.3 (paper/mathoverflow_484201.tex); rational function germ subfield C(z)_{z_0} is closed under meroDeriv"
+      lean_declaration: "Mathoverflow484201.ratSubfield_isDiffSubfield"
+      relationship: "exact"
+      notes: "Differential-subfield property of ratSubfield z_0."
+    - source: "Section 2.3 (paper/mathoverflow_484201.tex); embedding of IsElementaryAt g z_0 into Liouville towers over ratSubfield z_0"
+      lean_declaration: "Mathoverflow484201.isElementaryAt_isLiouvilleAt"
+      relationship: "exact"
+      notes: "Soundness of direct local elementary germs in MeroGerm z_0."
+    - source: "Lemma 2.6 (paper/mathoverflow_484201.tex); transfer of IsElementaryAnalytic along analytic continuation to IsLiouvilleElementary at 0"
+      lean_declaration: "Mathoverflow484201.isElementaryAnalytic_isLiouville"
+      relationship: "exact"
+      notes: "Connected-open-set tower propagation establishing analytic-continuation soundness."
+    - source: "Section 3 (paper/mathoverflow_484201.tex); analyticity at 0 of every iterate in a Picard sequence for analytic f"
+      lean_declaration: "Mathoverflow484201.picardSeq_analyticAt"
+      relationship: "exact"
+      notes: "Inductive local analyticity of phi_k at 0."
+    - source: "Theorem 1.3(1) (paper/mathoverflow_484201.tex); local existence and germ uniqueness of the Picard sequence around 0"
+      lean_declaration: "Mathoverflow484201.exists_unique_picardSeq"
+      relationship: "exact"
+      notes: "Power-series primitive construction and local uniqueness for analytic f at (0, 0)."
+    - source: "Theorem 1.3(2) (paper/mathoverflow_484201.tex); irreversibility of non-elementarity for rational-in-y equations y' = P(t, y)/Q(t, y)"
+      lean_declaration: "Mathoverflow484201.picard_nonelementary_irreversible"
+      relationship: "exact"
+      notes: "Algebraic inversion propagation of non-Liouville iterates to all subsequent steps."
+    - source: "Section 3 (paper/mathoverflow_484201.tex); irreversibility of non-elementarity for non-degenerate first-order linear equations y' = a(t) + b(t) y"
+      lean_declaration: "Mathoverflow484201.picard_linear_nonelementary_irreversible"
+      relationship: "exact"
+      notes: "Linear specialization used across the rational and exponential linear classifications."
+    - source: "Theorem 1.4(1) (paper/mathoverflow_484201.tex); nonlinear entire polynomial-prefix family realizing every threshold n >= 1 with permanent non-elementarity for m >= n"
+      lean_declaration: "Mathoverflow484201.question2_polynomial_prefix_irreversible"
+      relationship: "exact"
+      notes: "Exact threshold n >= 1 with phi_k in IsElementaryAt for k < n and phi_m non-Liouville for m >= n."
+    - source: "Theorem 1.4 and MathOverflow 484201 Question 2 (paper/mathoverflow_484201.tex); exact characterization n >= 1 for first non-elementary Picard iterate"
+      lean_declaration: "Mathoverflow484201.mathoverflow_484201_question2"
+      relationship: "exact"
+      notes: "Complete unconditional resolution of Question 2 of MathOverflow 484201."
+    - source: "Theorem 1.4(2) (paper/mathoverflow_484201.tex); constant-linear entire Hermite-Gaussian family realizing every threshold n >= 1 with permanent failure for m >= n"
+      lean_declaration: "Mathoverflow484201.question2_constant_linear_family"
+      relationship: "exact"
+      notes: "Linear entire threshold family via exp(t^2) + y and iterated Hermite-Gaussian primitives."
+    - source: "Proposition 5.1 (paper/mathoverflow_484201.tex); sharp autonomous threshold n = 2 realized by y' = exp(y^2)"
+      lean_declaration: "Mathoverflow484201.autonomous_threshold_two"
+      relationship: "exact"
+      notes: "Autonomous elementary threshold n = 2 with phi_1(t) = t and non-elementary Gaussian phi_2."
+    - source: "Theorem 1.5(1)-(2) (paper/mathoverflow_484201.tex); complete classification and quantized n = 3 vs n = 4 resonance of y' = c_0 + c_+ exp(alpha y) + c_- exp(-alpha y)"
+      lean_declaration: "Mathoverflow484201.affine_exp_trig_classification"
+      relationship: "exact"
+      notes: "Exact elementarity dichotomy with threshold jump to n = 4 iff c_+ c_- = 0 and c_0/(c_+ + c_-) in Z_{>= 2}."
+    - source: "Theorem 1.5(3) (paper/mathoverflow_484201.tex); non-elementarity at n = 3 for autonomous cosine and sine equations y' = a + b cos(alpha y) and y' = a + b sin(alpha y)"
+      lean_declaration: "Mathoverflow484201.affine_trig_failure_three"
+      relationship: "exact"
+      notes: "Includes Hanson's motivating class y' = cos(y) with exact first failure at phi_3."
+    - source: "Theorem 1.6(1) (paper/mathoverflow_484201.tex); constant-coefficient linear stability iff iterated integration stability of a(t)"
+      lean_declaration: "Mathoverflow484201.linear_const_coeff_stability"
+      relationship: "exact"
+      notes: "Equivalence between all-iterate elementarity of y' = a(t) + lambda y and m-fold integrability of a."
+    - source: "Theorem 1.6(2) (paper/mathoverflow_484201.tex); complete classification of y' = P(t) exp(Q(t)) + lambda y for P != 0 and lambda != 0"
+      lean_declaration: "Mathoverflow484201.linear_exp_poly_classification"
+      relationship: "exact"
+      notes: "All iterates elementary iff deg Q <= 1, with exact finite failure threshold when deg Q >= 2."
+    - source: "Theorem 1.7(1) (paper/mathoverflow_484201.tex); universal Picard elementarity for y' = a(t) + b(t) y with rational a and polynomial b"
+      lean_declaration: "Mathoverflow484201.linear_rational_poly_hom_elementary"
+      relationship: "exact"
+      notes: "Closure of the rational logarithmic tower under multiplication by b in C[t] and integration."
+    - source: "Theorem 1.7(2) (paper/mathoverflow_484201.tex); universal Picard elementarity for single-pole rational linear equations of arbitrary pole order"
+      lean_declaration: "Mathoverflow484201.linear_single_pole_elementary"
+      relationship: "exact"
+      notes: "Iterated integration by parts in C[t, (t - p)^{-1}, log(1 - t/p)] for every p != 0."
+    - source: "Theorem 1.7(3) (paper/mathoverflow_484201.tex); exact four-way odd-parity classification for y' = a(t) + (2t/(t^2 - 1)) y"
+      lean_declaration: "Mathoverflow484201.linear_two_pole_parity_classification"
+      relationship: "exact"
+      notes: "All iterates elementary iff a is odd (equivalently phi_k rational), via the dilogarithm barrier."
+    - source: "Theorem 1.7(4) (paper/mathoverflow_484201.tex); explicit rational polynomials a_n of degree 2(n - 3) achieving every exact threshold n >= 3 for y' = a_n(t) + (2t/(t^2 - 1)) y"
+      lean_declaration: "Mathoverflow484201.linear_two_pole_rational_threshold"
+      relationship: "exact"
+      notes: "Constructive realization of every threshold n >= 3 with permanent non-elementarity for m >= n."
+    - source: "Theorem 1.8(1) (paper/mathoverflow_484201.tex); logarithmic barrier for autonomous rational y' = f(y): all iterates elementary iff all iterates rational"
+      lean_declaration: "Mathoverflow484201.autonomous_rational_log_barrier"
+      relationship: "exact"
+      notes: "First non-rational iterate forces immediate and permanent non-Liouville collapse at the next step."
+    - source: "Theorem 1.8(2)-(4) (paper/mathoverflow_484201.tex); exact thresholds n = 3, n = 4, and single-pole f_5 in Q(y) realizing exact threshold n = 5"
+      lean_declaration: "Mathoverflow484201.autonomous_rational_thresholds_three_four_five"
+      relationship: "exact"
+      notes: "Includes explicit f_5 in Q(y) with rational phi_2, phi_3, logarithmic phi_4, and non-Liouville phi_m (m >= 5)."
+    - source: "Theorem 1.9 (paper/mathoverflow_484201.tex); generic additive-shift polynomial rigidity on C(y) with sharp cutoff k = 4"
+      lean_declaration: "Mathoverflow484201.autonomous_rational_generic_polynomial_iff"
+      relationship: "exact"
+      notes: "f in C(y) is a polynomial iff f + c has elementary phi_4 (equivalently all phi_k) outside a finite set of c."
