@@ -2473,7 +2473,8 @@ private lemma prefixPoly_props (k : ℕ) : eval 0 (prefixPoly k) = 0 ∧ (prefix
         | 0 => by simp [prefixPoly] | k + 1 => by simpa [coeff_one] using ih.2.2 k.succ_pos
       simp only [prefixPoly, intPoly, finsetSum_coeff, coeff_monomial, Nat.add_right_cancel_iff]
       rw [sum_eq_single k (fun _ _ hj => if_neg hj)
-        (by simp [Nat.lt_succ_of_le (le_natDegree_of_ne_zero hck)]), if_pos rfl]
+        (fun h => absurd (mem_range.mpr (Nat.lt_succ_of_le (le_natDegree_of_ne_zero hck))) h),
+        if_pos rfl]
       exact div_ne_zero hck (Nat.cast_add_one_ne_zero k)
 open Finset in
 /-- For every `n ≥ 1`, an entire ODE has elementary polynomial iterates for `k < n` only. -/
@@ -3838,7 +3839,7 @@ private lemma adjLog_deg1 {w : ℂ} {K : Subfield (MeroGerm w)} (h0 : ratSubfiel
     coeff_eq_zero_of_natDegree_lt (by omega : Q.natDegree < 3)] at h2 h1 h0'; norm_num at h2 h1 h0'
   obtain ⟨γ, hγ⟩ := (meroDeriv_eq_zero_iff w _).mp (congrArg Subtype.val h2.symm)
   exact ⟨γ, _, (Q.coeff 1).2, (congrArg Subtype.val h1).trans
-      (by push_cast; rw [hγ, ← cM_apply, map_mul, map_ofNat]; rfl),
+      (by push_cast; rw [hγ, ← cM_apply]; simp only [map_mul, map_ofNat, map_one]; rfl),
     ⟨Q.coeff 0, m, c, u, hc, hu, Subtype.ext (by push_cast at h0' ⊢; linear_combination h0')⟩⟩
 private noncomputable def logSubfield (w : ℂ) (S : Finset ℂ) (l : ℂ → ℂ → ℂ) :
     Subfield (MeroGerm w) := Subfield.closure (ratSubfield w ∪ (fun p => toMero w (l p)) '' S)
@@ -5278,8 +5279,11 @@ private lemma f5NoRat :
   have hdl (a b : ℤ) : (C a + C b * X : ℤ[X]).natDegree ≤ 1 := (natDegree_add_le _ _).trans
     (max_le (by simp) ((natDegree_C_mul_le _ _).trans natDegree_X.le))
   have hDpd : Dp.natDegree ≤ 7 := natDegree_mul_le.trans (Nat.add_le_add
-    (natDegree_pow_le.trans (Nat.mul_le_mul_left 5 (by simpa using hdl 1 3)))
-    (natDegree_pow_le.trans (Nat.mul_le_mul_left 2 (by simpa [sub_eq_add_neg] using hdl 1 (-84)))))
+    (natDegree_pow_le.trans (Nat.mul_le_mul_left 5
+      (by simpa only [map_one, map_ofNat] using hdl 1 3)))
+    (natDegree_pow_le.trans (Nat.mul_le_mul_left 2
+      (by simpa only [map_one, map_neg, map_ofNat, neg_mul, ← sub_eq_add_neg]
+            using hdl 1 (-84)))))
   have hE1d : E1.natDegree = 8 := le_antisymm (natDegree_le_iff_coeff_eq_zero.mpr fun k hk => by
       have hx (j : ℕ) (h : j ≤ 8) : (X ^ j : (ZMod 11)[X]).coeff k = 0 := by
         rw [coeff_X_pow, if_neg (by omega)]

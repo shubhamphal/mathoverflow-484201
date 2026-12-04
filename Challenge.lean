@@ -5,6 +5,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 
 @[expose] public section
+set_option maxSynthPendingDepth 3
 
 open Complex Filter Polynomial Set Topology
 open scoped BigOperators
